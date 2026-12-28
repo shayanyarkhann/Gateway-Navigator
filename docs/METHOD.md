@@ -6,9 +6,9 @@ How a public trajectory becomes a list of engine burns, and how each burn is spl
 
 Positions **r** and velocities **v** are measured from the Moon's centre along ICRF axes. With the engine off, the acceleration is
 
-$$
+```math
 \ddot{\mathbf r}=-\frac{\mu_M}{r^3}\,\mathbf r+\sum_{b\in\{E,S\}}\mu_b\left(\frac{\mathbf r_b-\mathbf r}{|\mathbf r_b-\mathbf r|^3}-\frac{\mathbf r_b}{|\mathbf r_b|^3}\right)+\mathbf R^{T}\mathbf a_{\rm field}(\mathbf R\,\mathbf r)+p\left(\frac{1\ {\rm AU}}{|\mathbf r-\mathbf r_S|}\right)^{2}\frac{\mathbf r-\mathbf r_S}{|\mathbf r-\mathbf r_S|}
-$$
+```
 
 | Term | Meaning | Source |
 | --- | --- | --- |
@@ -31,9 +31,9 @@ An hour is flagged when more than 0.10 cm/s or 5 m is left over.
 
 Take the last quiet state before a flagged hour and fly it forward. Take the first quiet state after it and fly it backward. The two paths cross at the burn:
 
-$$
+```math
 t_b=\arg\min_t|\mathbf r_{\rm after}(t)-\mathbf r_{\rm before}(t)|,\qquad \Delta\mathbf v=\mathbf v_{\rm after}(t_b)-\mathbf v_{\rm before}(t_b)
-$$
+```
 
 A steady burn that lasts several minutes still gives a clean crossing, at its midpoint. That is why the times in the catalogue are midpoints, not ignition times.
 
@@ -53,15 +53,15 @@ The operators [describe their rule](https://digitalcommons.usu.edu/cgi/viewconte
 
 For each burn, the path after it is flown ahead seven times: once as it is, and six times with a nudge of 2×10⁻⁸ km/s along and against each axis. The differences give two gradients,
 
-$$
+```math
 \mathbf g_s=\frac{\partial s}{\partial\mathbf v},\qquad \mathbf g_\tau=\frac{\partial\tau}{\partial\mathbf v}
-$$
+```
 
 The smallest burn that reaches given values of $s$ and $\tau$ satisfies
 
-$$
+```math
 \Delta\mathbf v=\lambda_1\,\mathbf g_s+\lambda_2\,\mathbf g_\tau
-$$
+```
 
 so it lies in the plane of the two gradients. This holds even when effects don't grow in a straight line, because the gradients are taken on the path that actually results. It also holds when the operators only steer to within a tolerance. A target that is already met simply drops out.
 
