@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: If you use this catalogue or code, please cite it, and please also credit JPL Horizons and the CAPSTONE navigation team.
+title: "Gateway Navigator: the open flight record of the Gateway orbit"
+abstract: CAPSTONE's engine burns, recovered from its public trajectory, with a split of their cost between holding the orbit and keeping a schedule.
+type: software
+authors:
+  - given-names: Shayan Yar
+    family-names: Khan
+repository-code: https://github.com/shayanyarkhann/Gateway-Navigator
+license: MIT
+version: 2.0.0-rc1
+keywords:
+  - CAPSTONE
+  - near-rectilinear halo orbit
+  - station-keeping
+  - orbit maintenance
+  - Gateway

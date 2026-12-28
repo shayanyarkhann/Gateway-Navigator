@@ -1,0 +1,74 @@
+# Working on this project
+
+For whoever maintains the code next. [STATE.md](STATE.md) says where the project stands today. This page says how it is built and how to change it without breaking it.
+
+## Set up
+
+Python 3.11 or newer, on Windows, macOS or Linux.
+
+```bash
+git clone https://github.com/shayanyarkhann/Gateway-Navigator
+cd Gateway-Navigator
+python -m venv venv
+venv\Scripts\activate          # Windows. On macOS and Linux: source venv/bin/activate
+pip install -r requirements.txt
+python -m pytest
+```
+
+The tests take about three minutes and need no network.
+
+## Commands
+
+| Command | What it does | Needs a network |
+| --- | --- | --- |
+| `python -m gn fetch` | Downloads the raw trajectory from JPL into `data/raw`. Skips blocks it already has | Yes |
+| `python -m gn verify` | Asks JPL again and reports any difference from the stored copy | Yes |
+| `python -m gn rebuild` | Makes the catalogue, `results/summary.json` and all figures from the raw trajectory | No |
+| `python -m gn check` | Prints how the results compare with the operators' published values | No |
+| `python -m gn simulate` | Plants burns in simulated flights and counts how many are found | No |
+| `python -m gn alone` | Flies the orbit-only version of the largest burns, as a check on the split. Slow | No |
+
+## How the pieces fit
+
+```
+JPL Horizons ─ horizons ─> data/raw ─ events ─> burns and joins ─ targets ─> what each burn was for
+                                                                                    │
+                        docs/figures <─ figures <─ results <─ data/capstone_burns.csv <─ catalogue
+```
+
+| File | Job |
+| --- | --- |
+| `gn/horizons.py` | Asks JPL for the path and stores the raw replies with checksums |
+| `gn/sky.py` | Where the Earth and Sun are, and how the Moon is turned |
+| `gn/forces.py` | Gravity and sunlight |
+| `gn/paths.py` | Flies the spacecraft with its engine off, one at a time or thousands at once |
+| `gn/events.py` | Finds burns and file joins, and measures them |
+| `gn/targets.py` | Works out what a burn was aiming at, and splits its cost |
+| `gn/catalogue.py` | Runs all of that over the whole record and writes the tables |
+| `gn/results.py` | The predictions, the totals and the checks against the operators |
+| `gn/figures.py` | Draws every figure |
+| `gn/fake.py` | Simulated flights with planted burns |
+| `gn/ideal.py` | The textbook orbit, used to check the theory |
+| `gn/stats.py`, `gn/clock.py`, `gn/constants.py`, `gn/mission.py` | Statistics, dates, shared numbers, and facts about CAPSTONE |
+
+Almost everything specific to CAPSTONE is in `gn/mission.py`, the two `data/published_*.csv` files, and the target number at the top of `gn/horizons.py`. Those are the places to change for another spacecraft in the same kind of orbit.
+
+## Changing things safely
+
+1. **The frozen rules are frozen.** The limits in [PROTOCOL.md](../PROTOCOL.md) are repeated in `tests/test_protocol.py`, and the test fails if one changes. If a rule has to change, say so in the report under deviations, and give the result both ways.
+2. **Never edit files in `data/raw`, `data/capstone_*.csv`, `results` or `docs/figures` by hand.** Rebuild them.
+3. **Rebuild after any change** to `forces`, `paths`, `events`, `targets`, `catalogue` or `results`, and commit the new outputs with the code.
+4. **Keep the seven nudged flights in step.** In `targets.look_ahead` they must share the same step sizes. Different steps would drown the effect of the nudge.
+5. **Times are TDB inside the code and UTC in the tables.** `gn/clock.py` is the only place that converts.
+
+Code style: short comments in everyday English that say why, few blank lines, no decorative spacing. `ruff check .` must pass.
+
+## Making a release
+
+1. `python -m gn rebuild`, then `git status`. Nothing in `data`, `results` or `docs/figures` should change.
+2. `python -m pytest` and `ruff check .`
+3. Update the version in `pyproject.toml`, `CITATION.cff` and `CHANGELOG.md`.
+4. On GitHub: **Releases**, **Draft a new release**, **Choose a tag**, type the new tag (for example `v2.0.0`), and publish.
+5. For a permanent DOI, connect the repository to [Zenodo](https://zenodo.org) before publishing the release. Zenodo then archives each release by itself. Add the DOI to `CITATION.cff` and the README.
+
+No passwords, keys or tokens are used anywhere in this project.

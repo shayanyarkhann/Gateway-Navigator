@@ -10,7 +10,7 @@ ARRIVED=seconds_utc('2022-11-14') # insertion was at about 00:40 UTC that day
 SETTLED=seconds_utc('2022-11-19') # the two clean-up burns are over by then, so what follows is maintenance
 RULE_ENDS=seconds_utc('2025-07-01') # the operators' last paper describing the rule came out in August 2025
 SMALLEST=4.0 # cm/s. The operators don't plan burns under 5, and small burns can come out about a fifth weaker than planned.
-TESTED=('OMM-5','OMM-10','OMM-13','OMM-22') # the four burns I looked at before the rules were frozen
+TESTED=('OMM-5','OMM-10','OMM-13','OMM-22') # the four burns we looked at before the rules were frozen
 FIFTH=seconds_utc('2022-12-21 10:07') # OMM-5. The operators number burns by orbit, skipped ones included, so one date fixes them all.
 
 def orbit_number(t): return 5+round((t-FIFTH)/(ORBIT_DAYS*DAY))
