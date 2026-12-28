@@ -25,6 +25,7 @@ The tests take about three minutes and need no network.
 | `python -m gn verify` | Asks JPL again and reports any difference from the stored copy | Yes |
 | `python -m gn rebuild` | Makes the catalogue, `results/summary.json` and all figures from the raw trajectory | No |
 | `python -m gn check` | Prints how the results compare with the operators' published values | No |
+| `python -m gn explore` | Answers the protocol's open questions and writes `results/exploratory.json` | No |
 | `python -m gn simulate` | Plants burns in simulated flights and counts how many are found | No |
 | `python -m gn alone` | Flies the orbit-only version of the largest burns, as a check on the split. Slow | No |
 
@@ -46,6 +47,7 @@ JPL Horizons ─ horizons ─> data/raw ─ events ─> burns and joins ─ targ
 | `gn/targets.py` | Works out what a burn was aiming at, and splits its cost |
 | `gn/catalogue.py` | Runs all of that over the whole record and writes the tables |
 | `gn/results.py` | The predictions, the totals and the checks against the operators |
+| `gn/explore.py` | The questions asked without predicting an answer |
 | `gn/figures.py` | Draws every figure |
 | `gn/fake.py` | Simulated flights with planted burns |
 | `gn/ideal.py` | The textbook orbit, used to check the theory |

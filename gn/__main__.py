@@ -35,6 +35,27 @@ def rebuild(a):
     print(f'done in {(time.time()-start)/60:.1f} minutes')
     check(a)
 
+def explore(a):
+    """The protocol's open questions: size against purpose, changes of plan, small events, and what the next navigation file says about each burn."""
+    from gn import catalogue as C
+    from gn.constants import DAY
+    from gn.events import find
+    from gn.explore import explore as look
+    from gn.horizons import Store
+    from gn.results import save
+    from gn.sky import Sky
+    t,y=Store(M.RAW).states()
+    sky=Sky(t[0],t[-1]+10*DAY)
+    events,push=find(t,y,sky)
+    C.name_events(events)
+    out=look(C.read(M.DATA/'capstone_burns.csv'),events,t,y,push,sky)
+    save(M.RESULTS/'exploratory.json',out)
+    s,n=out['size_and_purpose'],out['next_file']
+    print(f"Bigger burns and holding the orbit: rank correlation {s['rank_correlation']:+.2f}, chance by luck {s['chance_by_luck']:.3f}")
+    print(f"Changes of plan after July 2025: {out['plan_changes']['groups'] or 'none found' if out['plan_changes'] else 'no later burns'}")
+    for k in n['known_burns']: print(f"{k['name']}: record {k['recorded_cms']:.2f}, next file {k['next_file_cms']:.2f} (blur {k['blur_cms']:.2f}), operators' reconstruction {k['operators_cms']:.2f} cm/s")
+    print('The next file can be used to revise burn sizes' if n['usable'] else 'The next file does not match the operators well enough to revise burn sizes')
+
 def simulate(a):
     """Plant burns in made-up flights that start from real states, and count what the finder gets right. The protocol asks for this."""
     from gn.constants import DAY
@@ -94,6 +115,7 @@ def main():
     p=argparse.ArgumentParser(prog='python -m gn',description=__doc__)
     sub=p.add_subparsers(dest='command',required=True)
     for f,text in((fetch,'download the raw trajectory from JPL'),(verify,'ask JPL again and check that the stored copy still matches'),(rebuild,'rebuild the catalogue, results and figures from the raw trajectory'),(check,'compare the results with what the operators published'),
+        (explore,"answer the protocol's open questions"),
         (simulate,'plant burns in made-up flights and count how many are found'),
         (alone,'fly the orbit-only burns properly, as a check on the split (slow)')):
         q=sub.add_parser(f.__name__,help=text)

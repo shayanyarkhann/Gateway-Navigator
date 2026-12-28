@@ -72,8 +72,8 @@ From four burns only. They were used to build the method, so none of this is a t
 1. Get `data/raw` (problem 1), then `git pull`.
 2. `python -m gn rebuild`, then `python -m gn check`. About six minutes. Expect somewhere between 60 and 75 maintenance burns.
 3. Look at every *unclear* event, every burn within two hours of a join, and the gaps in the count.
-4. `python -m gn simulate` and `python -m gn alone`. Around five minutes each.
-5. Run the analyses in section 8 of the protocol. List every deviation.
+4. `python -m gn explore` for the open questions, then `python -m gn simulate` and `python -m gn alone`. The last two take around five minutes each.
+5. Write down every deviation from the protocol.
 6. Look at each figure. Titles must state what the data shows.
 7. Write `docs/REPORT.md`. Extend `VALIDATION.md` and `EXPLAINED.md` with the results. Rewrite the front page around them.
 8. Clone into an empty folder, install, rebuild, and check that every file comes out the same.
