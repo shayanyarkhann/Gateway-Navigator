@@ -4,7 +4,7 @@ For readers who know some school physics but no orbit mechanics. [METHOD.md](MET
 
 ## 1. The orbit
 
-Picture a stretched loop around the Moon that passes over both poles. On one side it dives to about 3,250 km from the Moon's centre. On the other it swings out to about 71,000 km. One lap takes six and a half days.
+Picture a stretched loop around the Moon that passes over both poles. On one side it dives to about 3,300 km from the Moon's centre. On the other it swings out to about 71,000 km. One lap takes six and a half days.
 
 NASA picked this orbit for Gateway, its planned lunar space station. It keeps the Earth in view, and nine laps take almost exactly as long as two lunar months. That means a spacecraft that keeps to the timetable also keeps out of the Earth's shadow. NASA paused the station in March 2026. By then one small spacecraft, CAPSTONE, had been flying the orbit since November 2022.
 
