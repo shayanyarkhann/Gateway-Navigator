@@ -1,6 +1,6 @@
 # Protocol
 
-These rules were fixed on 29 December 2026, before the rest of CAPSTONE's record was downloaded. The Git tag `protocol-v1` shows the exact text and code at that moment. Anything changed later is listed as a deviation in the report.
+These rules were fixed on 29 December 2026, before the rest of CAPSTONE's record was downloaded. The Git branch `protocol-v1` shows the first version of the text and code. Section 10 lists the changes made later that day, still before the download, and `protocol-v2` shows the result. Anything changed after that is listed as a deviation in the report.
 
 ## 1. What had already been seen
 
@@ -94,3 +94,12 @@ Predictions 1 and 2 use maintenance burns before 1 July 2025, without the four i
 - The record is the operators' own estimate of the path. It isn't tracking data.
 - Some burns in it are planned values, not measured ones.
 - Δv isn't fuel. Turning one into the other needs the mass, the engine's efficiency and the losses from a stuck thruster, and those aren't public burn by burn.
+
+## 10. Changes made before the download
+
+Sections 1 to 9 are as first frozen, apart from the sentence above about branches. These points were added on 29 December 2026. They come from a closer look at the four burns in section 1, not from new data.
+
+1. **A second accounting.** In the four test burns, the two steering directions are only 9° to 12° apart, so one push often serves both goals, and the split depends on which goal pays first. If the orbit pays first, as in section 5, *hold* is 73% of those four burns. If the schedule pays first, only 20% is left for the orbit. Prediction 3 stays as it is, but the report will give both numbers side by side.
+2. **Why the orbit pays first.** The speed direction stops changing as the look-ahead grows. At the 7th closest approach it is already within 0.2° of its value at the 10th. That is the sign of the orbit's own growing error taking over, and any plan has to cancel that growth, with or without a schedule. *Hold* also barely changes with the look-ahead: from the 4th closest approach on, it stays within 2% for the two larger burns and within 0.6 cm/s for the two smaller ones.
+3. **A check on the split.** *Hold* is calculated as if effects grew in a straight line. Flying the smallest speed-only burn properly gave 49.68, 30.92, 5.07 and 2.21 cm/s, against 49.72, 30.92, 5.08 and 2.21 from the calculation. The same check will be run on the five largest burns of the full record. If any differs by more than 5%, the flown values replace the calculated ones for all burns above 20 cm/s.
+4. **Burns that leave the orbit.** If the path after a burn doesn't make seven more closest approaches, or hits the Moon first, there is nothing to aim at. Such a burn is listed in the catalogue, but it has no split and is left out of the share.

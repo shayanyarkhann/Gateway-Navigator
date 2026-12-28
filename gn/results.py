@@ -21,15 +21,17 @@ def rule(rows):
 
 def distance(rows):
     """Prediction 2: the 7th or 8th closest approach explains the burns better than any of the first five."""
-    med=[float(np.median(col(rows,f'miss_{k}_deg'))) for k in range(1,LOOK+1)]
+    med=[float(np.nanmedian(col(rows,f'miss_{k}_deg'))) for k in range(1,LOOK+1)]
     return {'burns':len(rows),'median_miss_by_look_ahead_deg':med,'best_look_ahead':int(np.argmin(med))+1,'passed':bool(min(med[6:8])<min(med[:5])) if len(rows)>=ENOUGH else None}
 
 def fuel(rows):
-    """Measurement 3: the share of maneuver expenditure that holding the orbit needed on its own."""
-    h,s=col(rows,'hold_cms'),col(rows,'size_cms')
+    """Measurement 3: the share of maneuver expenditure that holding the orbit needed on its own.
+    schedule_first is the same sum done the other way round: pay for the arrival time first, and see what the orbit adds."""
+    h,g,n,a,s=(col(rows,f'{k}_cms') for k in('hold','timing','neither','timing_alone','size'))
     low,high=S.share_range(h,s)
-    return {'burns':len(rows),'total_ms':float(s.sum()/100),'hold_ms':float(h.sum()/100),'timing_ms':float(col(rows,'timing_cms').sum()/100),'neither_ms':float(col(rows,'neither_cms').sum()/100),
-        'share':S.share(h,s),'range95':[low,high]}
+    left=h+g-a
+    return {'burns':len(rows),'total_ms':float(s.sum()/100),'hold_ms':float(h.sum()/100),'timing_ms':float(g.sum()/100),'neither_ms':float(n.sum()/100),
+        'share':S.share(h,s),'range95':[low,high],'schedule_first':{'timing_alone_ms':float(a.sum()/100),'orbit_adds_ms':float(left.sum()/100),'share':S.share(left,s),'range95':list(S.share_range(left,s))}}
 
 def compare_sizes(rows,limit_days=4):
     """Line up each published burn with the recovered one closest in time."""
@@ -60,11 +62,12 @@ def yearly(rows):
 
 def summarise(rows):
     keep=[r for r in rows if r['kind']=='maintenance']
-    fresh=[r for r in keep if r['name'] not in M.TESTED]
+    can=[r for r in keep if r['hold_cms'] is not None]
+    fresh=[r for r in can if r['name'] not in M.TESTED]
     early=[r for r in fresh if when(r)<M.RULE_ENDS]
-    late=[r for r in keep if when(r)>=M.RULE_ENDS]
-    out={'maintenance_burns':len(keep),'first':keep[0]['time_utc'],'last':keep[-1]['time_utc'],
-        'prediction_1_rule':rule(early),'prediction_2_distance':distance(early),'measurement_3_share':fuel(keep),'share_without_tested_burns':fuel(fresh),
+    late=[r for r in can if when(r)>=M.RULE_ENDS]
+    out={'maintenance_burns':len(keep),'left_the_orbit':[r['name'] for r in keep if r['hold_cms'] is None],'first':keep[0]['time_utc'],'last':keep[-1]['time_utc'],
+        'prediction_1_rule':rule(early),'prediction_2_distance':distance(early),'measurement_3_share':fuel(can),'share_without_tested_burns':fuel(fresh),
         'whole_record':yearly(keep),'published_sizes':compare_sizes(rows),'published_counts':compare_counts(keep)}
     if late: out['after_rule_period']={'burns':len(late),'distance':distance(late),'share':fuel(late),'true_anomaly_deg':[r['true_anomaly_deg'] for r in late]}
     first=[r for r in keep if when(r)<M.counts()[1]['t']]

@@ -48,6 +48,21 @@ def test_split_gets_back_what_we_put_in(four):
     c=T.split((3*along+4*across+12*normal)/CM_S,a)
     assert c['neither']==pytest.approx(8) and c['hold']+c['timing']+c['neither']==pytest.approx(13)
 
+def test_flying_the_orbit_only_burn_agrees_with_the_split(four,sky):
+    """Aims at the 2nd closest approach instead of the 7th, just to keep the test short. docs/VALIDATION.md has the full version."""
+    e,start,a=four['OMM-22']
+    x,=T.alone(e.t,start,e.dv,E.SUNLIGHT_GUESS,sky,aim=2)
+    size=np.linalg.norm(x)*CM_S
+    assert size<e.size and size==pytest.approx(T.split(e.dv,a,aim=2)['hold'],rel=0.01)
+
+def test_a_path_that_leaves_has_nothing_to_aim_at(four,sky):
+    e,start,_=four['OMM-13']
+    away=start.copy()
+    away[3:]*=-6 # straight back out, much too fast to return
+    a,=T.look_ahead(e.t,away,E.SUNLIGHT_GUESS,sky,count=1)
+    assert not a.comes_round(1) and np.isnan(T.misses(e.dv,a)).all()
+    assert all(q.comes_round(7) for _,_,q in four.values())
+
 def test_timing_part_leaves_the_speed_alone(four):
     e,_,a=four['OMM-13']
     along=T.unit(a.speed_push[6])

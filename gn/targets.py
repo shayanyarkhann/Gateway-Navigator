@@ -1,7 +1,7 @@
 """What each burn was aiming at. The operators steer by two numbers at a later closest approach: the speed along the Earth-Moon line and the arrival time."""
 from dataclasses import dataclass
 import numpy as np
-from gn.constants import CM_S,GM_MOON,HOUR,ORBIT_DAYS
+from gn.constants import CM_S,GM_MOON,HOUR,MOON_RADIUS,ORBIT_DAYS
 from gn.forces import accel_many
 from gn.paths import coast_many,steps_for
 LOOK=10 # how many closest approaches ahead we follow
@@ -16,6 +16,9 @@ class Aims:
     speed:np.ndarray # km/s along the Earth-Moon line
     speed_push:np.ndarray # change in that speed per unit of nudge
     time_push:np.ndarray # change in arrival time (s) per km/s of nudge
+    def comes_round(self,k):
+        """Does this path really make k more closest approaches, without leaving or hitting the Moon? If not, there's nothing to aim at."""
+        return bool(np.isfinite(self.t[:k]).all() and np.isfinite(self.speed_push[:k]).all() and np.isfinite(self.time_push[:k]).all() and self.distance[:k].min()>MOON_RADIUS)
 
 def _settle(t,y,push,sky):
     """Slide each state along its own path until it sits exactly at closest approach."""
@@ -66,7 +69,7 @@ def degrees_between(a,b):
 def degrees_off_plane(dv,a,b):
     """How far a burn sticks out of the plane that holds directions a and b."""
     n=unit(np.cross(unit(a),unit(b)))
-    return float(np.degrees(np.arcsin(min(1.0,abs(unit(dv)@n)))))
+    return float(np.degrees(np.arcsin(np.minimum(1.0,abs(unit(dv)@n))))) # np.minimum passes a missing value on, plain min would turn it into 90 degrees
 
 def misses(dv,aims): return np.array([degrees_off_plane(dv,a,b) for a,b in zip(aims.speed_push,aims.time_push)])
 
@@ -74,12 +77,29 @@ def split(dv,aims,aim=PUBLISHED_AIM):
     """Cut a burn into three costs, in cm/s, that add up to its size.
     hold: what fixing the speed at the target needs on its own. That's the part that keeps the spacecraft in this orbit.
     timing: what's added by also steering the arrival time.
-    neither: what sticks out of the plane of those two directions, so it helped with neither. Mostly thruster error, if the record holds the real burn."""
+    neither: what sticks out of the plane of those two directions, so it helped with neither. Mostly thruster error, if the record holds the real burn.
+    There's a fourth number that isn't part of the sum. timing_alone is what fixing the arrival time on its own needs. The two directions are nearly parallel,
+    so it's usually large too: most of the push that keeps the orbit also fixes the arrival time."""
     ds,dt=aims.speed_push[aim-1],aims.time_push[aim-1]
     a,n=unit(ds),unit(np.cross(ds,dt))
     flat=dv-(dv@n)*n
     size,inside,held=(float(q)*CM_S for q in(np.linalg.norm(dv),np.linalg.norm(flat),abs(dv@a)))
-    return {'hold':held,'timing':inside-held,'neither':size-inside,'shift_min':float(dt@(dv-(dv@a)*a)/60),'speed_change_ms':float(ds@dv*1e3)}
+    return {'hold':held,'timing':inside-held,'neither':size-inside,'timing_alone':float(abs(dv@unit(dt)))*CM_S,'shift_min':float(dt@(dv-(dv@a)*a)/60),'speed_change_ms':float(ds@dv*1e3)}
+
+def alone(t0,after,dv,push,sky,goal='speed',aim=PUBLISHED_AIM,rounds=15):
+    """The smallest burn that fixes just one of the two goals, found by really flying it. after holds the states right after the real burns.
+    It's slow, but unlike split it doesn't assume that effects grow in a straight line, so it's a good way to check split."""
+    t0,after,dv=np.atleast_1d(np.asarray(t0,float)),np.atleast_2d(np.asarray(after,float)),np.atleast_2d(np.asarray(dv,float))
+    read=(lambda q: (q.speed[aim-1],q.speed_push[aim-1])) if goal=='speed' else (lambda q: (q.t[aim-1],q.time_push[aim-1]))
+    want,x=None,dv.copy()
+    for _ in range(rounds):
+        now=[read(q) for q in look_ahead(t0,np.hstack([after[:,:3],after[:,3:]-dv+x]),push,sky,aim)]
+        if want is None: want=[q[0] for q in now] # round one flies the real burn, and where it arrives is the goal
+        step=np.array([((w-v+g@b)/(g@g))*g-b for w,(v,g),b in zip(want,now,x)])
+        size=np.linalg.norm(step,axis=1)
+        if size.max()<1e-8: return x+step
+        x=x+step*np.minimum(1,8e-5/np.maximum(size,1e-12))[:,None] # never jump more than 8 cm/s at once, or the path may leave the orbit
+    raise RuntimeError(f'no answer after {rounds} rounds')
 
 def true_anomaly(r,v):
     """Angle around the orbit since the last closest approach, in degrees, as if only the Moon were pulling."""

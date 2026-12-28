@@ -12,7 +12,7 @@ This project recovers the burns from the public path and asks one question:
 
 | Part | State |
 | --- | --- |
-| Rules and predictions | Frozen in [PROTOCOL.md](PROTOCOL.md) before the full record was opened. The branch [`protocol-v1`](https://github.com/shayanyarkhann/Gateway-Navigator/tree/protocol-v1) keeps the exact state. |
+| Rules and predictions | Frozen in [PROTOCOL.md](PROTOCOL.md) before the full record was opened. The branch [`protocol-v2`](https://github.com/shayanyarkhann/Gateway-Navigator/tree/protocol-v2) keeps the exact state. |
 | Method | Works on the four test burns. Each comes back within 0.1% of a size the operators published. |
 | Full trajectory | Not downloaded yet. |
 | Burn catalogue and answer | Not here yet. |

@@ -35,6 +35,28 @@ def rebuild(a):
     print(f'done in {(time.time()-start)/60:.1f} minutes')
     check(a)
 
+def alone(a):
+    """Fly the smallest burn that only holds the orbit, for the largest burns in the catalogue, and compare its size with the quick estimate."""
+    import numpy as np
+    from gn import catalogue as C,targets as T
+    from gn.constants import CM_S,DAY
+    from gn.events import fit_sunlight
+    from gn.horizons import Store
+    from gn.paths import fly
+    from gn.sky import Sky
+    t,y=Store(M.RAW).states()
+    sky=Sky(t[0],t[-1]+75*DAY)
+    push=fit_sunlight(t,y,sky)
+    rows=sorted((r for r in C.read(M.DATA/'capstone_burns.csv') if r['kind']=='maintenance' and r['hold_cms'] is not None),key=lambda r:-r['size_cms'])[:a.burns]
+    when=[C.when(r) for r in rows]
+    dv=np.array([[r[f'dv{q}_cms'] for q in 'xyz'] for r in rows])/CM_S
+    i=[int(np.searchsorted(t,q)) for q in when]
+    k=[float(np.median(push[max(0,q-24):q+24])) for q in i]
+    after=[fly(t[q],y[q],w,p,sky) for q,w,p in zip(i,when,k)]
+    print(f'Flying the speed-only burn for the {len(rows)} largest burns. This takes a while...')
+    flown=np.linalg.norm(T.alone(when,after,dv,k,sky),axis=1)*CM_S
+    for r,f in zip(rows,flown): print(f"  {r['name']:8s} {r['size_cms']:7.2f} cm/s in all. Holding the orbit alone: {f:7.2f} flown, {r['hold_cms']:7.2f} estimated")
+
 def check(a):
     import json
     s=json.loads((M.RESULTS/'summary.json').read_text())
@@ -46,13 +68,18 @@ def check(a):
     p,d,f=s['prediction_1_rule'],s['prediction_2_distance'],s['measurement_3_share']
     print(f"Rule: median miss {p['median_miss_deg']:.2f} degrees over {p['burns']} burns  {say(p['passed'])}")
     print(f"Distance: best look-ahead is closest approach number {d['best_look_ahead']}  {say(d['passed'])}")
-    print(f"Share: holding the orbit needed {100*f['share']:.0f}% of the {f['total_ms']:.2f} m/s ({100*f['range95'][0]:.0f}% to {100*f['range95'][1]:.0f}%)")
+    print(f"Share: holding the orbit alone needed {f['hold_ms']:.2f} of the {f['total_ms']:.2f} m/s, or {100*f['share']:.0f}% ({100*f['range95'][0]:.0f}% to {100*f['range95'][1]:.0f}%)")
+    o=f['schedule_first']
+    print(f"The other way round: arriving on time alone needed {o['timing_alone_ms']:.2f} m/s, which leaves {100*o['share']:.0f}% for the orbit")
 
 def main():
     p=argparse.ArgumentParser(prog='python -m gn',description=__doc__)
     sub=p.add_subparsers(dest='command',required=True)
-    for f,text in((fetch,'download the raw trajectory from JPL'),(verify,'ask JPL again and check that the stored copy still matches'),(rebuild,'rebuild the catalogue, results and figures from the raw trajectory'),(check,'compare the results with what the operators published')):
-        sub.add_parser(f.__name__,help=text).set_defaults(run=f)
+    for f,text in((fetch,'download the raw trajectory from JPL'),(verify,'ask JPL again and check that the stored copy still matches'),(rebuild,'rebuild the catalogue, results and figures from the raw trajectory'),(check,'compare the results with what the operators published'),
+        (alone,'fly the orbit-only burns properly, as a check on the split (slow)')):
+        q=sub.add_parser(f.__name__,help=text)
+        q.set_defaults(run=f)
+        if f is alone: q.add_argument('--burns',type=int,default=5,help='how many of the largest burns to fly')
     a=p.parse_args()
     a.run(a)
 

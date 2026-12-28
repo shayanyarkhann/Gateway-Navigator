@@ -55,12 +55,14 @@ def build(t,y,log=print):
         if id(e) in extra:
             _,s,a=extra[id(e)]
             R=sky.rotating(e.t)[0]
-            cut=T.split(e.dv,a)
-            row|={'hours_to_perilune':(a.t[0]-e.t)/HOUR,'true_anomaly_deg':T.true_anomaly(s[:3],s[3:]),
-                'stability_angle_deg':T.degrees_between(e.dv,a.speed_push[T.PUBLISHED_AIM-1]),'hold_cms':cut['hold'],'timing_cms':cut['timing'],'neither_cms':cut['neither'],
-                'arrival_shift_min':cut['shift_min'],'speed_change_ms':cut['speed_change_ms'],
+            row|={'hours_to_perilune':(a.t[0]-e.t)/HOUR if np.isfinite(a.t[0]) else None,'true_anomaly_deg':T.true_anomaly(s[:3],s[3:]),
                 'side_deg':float(np.degrees(np.arcsin(abs(R[1]@T.unit(e.dv)))))}
-            row|={f'miss_{i+1}_deg':float(m) for i,m in enumerate(T.misses(e.dv,a))}
+            # A burn that sends the spacecraft out of this orbit has no later closest approach to aim at, so its split stays blank.
+            if a.comes_round(T.PUBLISHED_AIM):
+                cut=T.split(e.dv,a)
+                row|={'hold_cms':cut['hold'],'timing_cms':cut['timing'],'neither_cms':cut['neither'],'timing_alone_cms':cut['timing_alone'],
+                    'stability_angle_deg':T.degrees_between(e.dv,a.speed_push[T.PUBLISHED_AIM-1]),'arrival_shift_min':cut['shift_min'],'speed_change_ms':cut['speed_change_ms']}
+                row|={f'miss_{i+1}_deg':float(m) if np.isfinite(m) else None for i,m in enumerate(T.misses(e.dv,a))}
         rows.append(row)
     return rows,events,push
 

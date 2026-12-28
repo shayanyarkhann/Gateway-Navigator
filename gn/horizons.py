@@ -1,5 +1,5 @@
 """Getting CAPSTONE's public trajectory from JPL Horizons, and keeping the raw text safe."""
-import gzip,hashlib,json,re,time,urllib.parse,urllib.request
+import gzip,hashlib,http.client,json,re,time,urllib.parse,urllib.request
 from datetime import datetime,timedelta,timezone
 from pathlib import Path
 import numpy as np
@@ -22,7 +22,7 @@ def ask(url,tries=4):
     for n in range(tries):
         try:
             with urllib.request.urlopen(url,timeout=120) as r: return r.read().decode()
-        except OSError:
+        except (OSError,http.client.HTTPException):
             if n==tries-1: raise
             time.sleep(5*2**n)
 
@@ -60,9 +60,10 @@ class Store:
         raw=gzip.decompress((self.folder/f'{name}.txt.gz').read_bytes())
         if _sha(raw)!=self.known[name]['sha256']: raise ValueError(f'{name} no longer matches its checksum')
         return raw.decode()
-    def fetch(self,name,url,pause=1.0):
+    def fetch(self,name,url,check=None,pause=1.0):
         if name in self.known and (self.folder/f'{name}.txt.gz').exists(): return self.load(name)
         text=ask(url)
+        if check: check(text) # Horizons sends its error messages as normal replies, so look before saving
         self.save(name,url,text)
         time.sleep(pause)
         return text
@@ -79,11 +80,19 @@ def body(text):
 
 def file_name(start): return f'hourly_{datetime.strptime(start,"%Y-%b-%d"):%Y%m%d}'
 
+def complete(a,b):
+    """A check that a reply really holds every hour from a to b."""
+    want=np.arange(seconds(a),seconds(b)+1,3600)
+    def check(text):
+        t,_=parse(text)
+        if len(t)!=len(want) or np.abs(t-want).max()>1e-3: raise ValueError(f'{a} to {b}: expected {len(want)} hourly states, got {len(t)}')
+    return check
+
 def fetch_mission(folder,first,last,log=print):
     s=Store(folder)
     s.fetch('about',about_link())
     for a,b in blocks(first,last):
-        s.fetch(file_name(a),link(a,b))
+        s.fetch(file_name(a),link(a,b),complete(a,b))
         log(f'  {a} to {b}')
     return s
 

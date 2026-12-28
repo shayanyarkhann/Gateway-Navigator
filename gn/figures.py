@@ -39,11 +39,12 @@ def calendar(ax):
 
 def fuel_split(burns,s):
     f3=s['measurement_3_share']
-    f,ax=frame(f"Holding the orbit needed {100*f3['share']:.0f}% of CAPSTONE's station-keeping Δv",
-        f"Each bar is one maintenance burn. {f3['burns']} burns, {f3['total_ms']:.1f} m/s in all. 95% range {100*f3['range95'][0]:.0f}% to {100*f3['range95'][1]:.0f}%.",(9.6,4.8))
+    burns=[b for b in burns if b['hold_cms'] is not None]
+    f,ax=frame(f"Keeping a schedule raised CAPSTONE's Δv bill from {f3['hold_ms']:.1f} to {f3['total_ms']:.1f} m/s",
+        f"Each bar is one of {f3['burns']} maintenance burns. Blue is what holding the orbit alone would have cost, {100*f3['share']:.0f}% of the total.",(9.6,4.8))
     x=[date(when(b)) for b in burns]
     base=np.zeros(len(burns))
-    for key,colour,name in(('hold_cms',HOLD,'holding the orbit'),('timing_cms',TIMING,'arriving on time'),('neither_cms',NEITHER,'neither')):
+    for key,colour,name in(('hold_cms',HOLD,'holding the orbit'),('timing_cms',TIMING,'added to arrive on time'),('neither_cms',NEITHER,'neither')):
         h=np.array([b[key] for b in burns])
         ax.bar(x,h,width=5.5,bottom=base,color=colour,label=name)
         base+=h

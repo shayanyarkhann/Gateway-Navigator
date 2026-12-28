@@ -57,16 +57,31 @@ def fake_rows(n=30):
     rows=[]
     for i in range(n):
         size=float(rng.uniform(6,78))
-        rows.append({'name':f'OMM-{5+3*i}','kind':'maintenance','time_utc':utc(M.FIFTH+3*i*6.5624*86400),'size_cms':size,'hold_cms':0.6*size,'timing_cms':0.39*size,'neither_cms':0.01*size,
+        rows.append({'name':f'OMM-{5+3*i}','kind':'maintenance','time_utc':utc(M.FIFTH+3*i*6.5624*86400),'size_cms':size,'hold_cms':0.6*size,'timing_cms':0.39*size,'neither_cms':0.01*size,'timing_alone_cms':0.7*size,
             'side_deg':12.0,'true_anomaly_deg':199.0,**{f'miss_{k}_deg':[37,37,16,15,8,3,0.3,0.4,1,3][k-1]*1.0 for k in range(1,11)}})
     return rows
 
 def test_summary_on_made_up_burns(tmp_path):
     s=R.summarise(fake_rows())
     assert s['prediction_1_rule']['passed'] and s['prediction_2_distance']['passed'] and s['prediction_2_distance']['best_look_ahead']==7
-    assert s['measurement_3_share']['share']==pytest.approx(0.6)
+    f=s['measurement_3_share']
+    assert f['share']==pytest.approx(0.6) and f['schedule_first']['share']==pytest.approx(0.29)
     R.save(tmp_path/'s.json',s)
     assert json.loads((tmp_path/'s.json').read_text())['maintenance_burns']==30
+
+def test_a_burn_that_leaves_the_orbit_is_listed_but_not_split():
+    rows=fake_rows()
+    whole=R.summarise(rows)['measurement_3_share']['total_ms']
+    for k in rows[-1]:
+        if k[:4] in('hold','timi','neit','miss') and k!='time_utc': rows[-1][k]=None
+    s=R.summarise(rows)
+    assert s['maintenance_burns']==30 and s['left_the_orbit']==[rows[-1]['name']]
+    assert s['measurement_3_share']['total_ms']==pytest.approx(whole-rows[-1]['size_cms']/100)
+
+def test_error_messages_and_short_replies_are_not_saved():
+    check=H.complete('2022-Dec-21','2022-Dec-22')
+    with pytest.raises(ValueError): check('No ephemeris for target "CAPSTONE" after A.D. 2026')
+    with pytest.raises(ValueError): check(REPLY)
 
 def test_too_few_burns_stay_undecided(): assert R.rule(fake_rows(5))['passed'] is None
 
