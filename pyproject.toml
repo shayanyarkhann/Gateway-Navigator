@@ -1,34 +1,34 @@
 [build-system]
-requires = ["setuptools>=68"]
-build-backend = "setuptools.build_meta"
+requires=["setuptools>=77"]
+build-backend="setuptools.build_meta"
 
 [project]
-name = "gateway-navigator"
-version = "0.5.0"
-requires-python = ">=3.11"
-
-dependencies = [
-    "numpy>=2.1",
-    "scipy>=1.14.1",
-    "matplotlib>=3.9.2",
-    "pandas>=2.2.3",
-    "PyYAML>=6.0.2"
-]
+name="gateway-navigator"
+version="2.0.0rc1"
+description="The open flight record of the Gateway orbit: CAPSTONE's engine burns, recovered from its public trajectory."
+readme="README.md"
+license="MIT"
+license-files=["LICENSE"]
+requires-python=">=3.11"
+dependencies=["numpy>=2.1","scipy>=1.14.1","matplotlib>=3.9.2","jplephem>=2.22,<3","de421==2008.1"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.2"]
+dev=["pytest>=8.2","ruff>=0.6"]
+
+[project.urls]
+Repository="https://github.com/shayanyarkhann/Gateway-Navigator"
 
 [tool.setuptools]
-packages = ["core", "modules"]
-[tool.mypy]
-python_version = "3.11"
-warn_return_any = true
-disallow_untyped_defs = true
-files = ["core", "modules"]
+packages=["gn"]
+package-data={gn=["data/*.csv"]}
+
 [tool.pytest.ini_options]
-testpaths = ["tests"]
-python_files = ["test_*.py"]
-addopts = "-q --strict-markers"
-markers = [
-    "slow: closed-loop simulations and long ensembles; deselect with -m 'not slow'",
-]
+testpaths=["tests"]
+addopts="-q --strict-markers"
+
+[tool.ruff]
+line-length=220
+
+[tool.ruff.lint]
+select=["E4","E7","E9","F","I","B","NPY"]
+ignore=["E401","E701","E702","E731","E741","I001","B905"]

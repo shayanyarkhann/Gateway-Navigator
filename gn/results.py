@@ -1,0 +1,77 @@
+"""The answers: the frozen predictions, the fuel split, and the checks against what the operators published."""
+import json
+import numpy as np
+from gn import mission as M,stats as S
+from gn.catalogue import when
+from gn.constants import DAY
+from gn.targets import LOOK,PUBLISHED_AIM
+RULE_LIMIT=5.0 # degrees. Prediction 1 passes if the median miss is below this.
+COUNT_SLACK=1 # how far a burn count may differ from the operators' and still pass
+SIZE_SLACK=0.03 # a recovered size must be this close to the planned or the rebuilt value
+
+def col(rows,name): return np.array([r[name] for r in rows],float)
+
+ENOUGH=10 # with fewer fresh burns than this, predictions 1 and 2 stay undecided
+
+def rule(rows):
+    """Prediction 1: burns lie in the plane that the operators' published rule predicts, and closer to it than to the orbit's plane of symmetry."""
+    m,side=col(rows,f'miss_{PUBLISHED_AIM}_deg'),col(rows,'side_deg')
+    return {'burns':len(m),'median_miss_deg':float(np.median(m)),'worst_miss_deg':float(m.max()),'limit_deg':RULE_LIMIT,'chance_by_luck_at_most':S.luck(len(m),RULE_LIMIT),
+        'median_angle_from_symmetry_plane_deg':float(np.median(side)),'passed':bool(np.median(m)<RULE_LIMIT and np.median(m)<np.median(side)) if len(m)>=ENOUGH else None}
+
+def distance(rows):
+    """Prediction 2: the 7th or 8th closest approach explains the burns better than any of the first five."""
+    med=[float(np.median(col(rows,f'miss_{k}_deg'))) for k in range(1,LOOK+1)]
+    return {'burns':len(rows),'median_miss_by_look_ahead_deg':med,'best_look_ahead':int(np.argmin(med))+1,'passed':bool(min(med[6:8])<min(med[:5])) if len(rows)>=ENOUGH else None}
+
+def fuel(rows):
+    """Measurement 3: the share of maneuver expenditure that holding the orbit needed on its own."""
+    h,s=col(rows,'hold_cms'),col(rows,'size_cms')
+    low,high=S.share_range(h,s)
+    return {'burns':len(rows),'total_ms':float(s.sum()/100),'hold_ms':float(h.sum()/100),'timing_ms':float(col(rows,'timing_cms').sum()/100),'neither_ms':float(col(rows,'neither_cms').sum()/100),
+        'share':S.share(h,s),'range95':[low,high]}
+
+def compare_sizes(rows,limit_days=4):
+    """Line up each published burn with the recovered one closest in time."""
+    out=[]
+    for p in M.published():
+        close=[r for r in rows if abs(when(r)-p['near'])<limit_days*DAY]
+        if not close:
+            out.append({'name':p['name'],'found':False,'passed':False})
+            continue
+        r=min(close,key=lambda q: min(abs(q['size_cms']-p['planned']),abs(q['size_cms']-p['rebuilt'])))
+        off={k:r['size_cms']/p[k]-1 for k in('planned','rebuilt')}
+        best=min(off,key=lambda k: abs(off[k]))
+        out.append({'name':p['name'],'found':True,'time_utc':r['time_utc'],'size_cms':r['size_cms'],'planned_cms':p['planned'],'rebuilt_cms':p['rebuilt'],
+            'closest_to':best,'off_by':off[best],'passed':abs(off[best])<=SIZE_SLACK})
+    return out
+
+def compare_counts(rows):
+    out=[]
+    for c in M.counts():
+        n=sum(when(r)<c['t'] for r in rows)
+        out.append({'date':c['date'],'published':c['count'],'found':n,'passed':abs(n-c['count'])<=COUNT_SLACK})
+    return out
+
+def yearly(rows):
+    s=col(rows,'size_cms')
+    years=(when(rows[-1])-M.SETTLED)/(365.25*DAY)
+    return {'burns':len(rows),'years':years,'ms_per_year':float(s.sum()/100/years),'smallest_cms':float(s.min()),'largest_cms':float(s.max()),'mean_cms':float(s.mean()),'median_cms':float(np.median(s))}
+
+def summarise(rows):
+    keep=[r for r in rows if r['kind']=='maintenance']
+    fresh=[r for r in keep if r['name'] not in M.TESTED]
+    early=[r for r in fresh if when(r)<M.RULE_ENDS]
+    late=[r for r in keep if when(r)>=M.RULE_ENDS]
+    out={'maintenance_burns':len(keep),'first':keep[0]['time_utc'],'last':keep[-1]['time_utc'],
+        'prediction_1_rule':rule(early),'prediction_2_distance':distance(early),'measurement_3_share':fuel(keep),'share_without_tested_burns':fuel(fresh),
+        'whole_record':yearly(keep),'published_sizes':compare_sizes(rows),'published_counts':compare_counts(keep)}
+    if late: out['after_rule_period']={'burns':len(late),'distance':distance(late),'share':fuel(late),'true_anomaly_deg':[r['true_anomaly_deg'] for r in late]}
+    first=[r for r in keep if when(r)<M.counts()[1]['t']]
+    out['first_burns_total_ms']={'until':M.counts()[1]['date'],'burns':len(first),'total_ms':float(col(first,'size_cms').sum()/100) if first else 0.0,'published_ms':1.8}
+    return out
+
+def save(path,data):
+    path.parent.mkdir(parents=True,exist_ok=True)
+    tidy=lambda q: {k:tidy(v) for k,v in q.items()} if isinstance(q,dict) else [tidy(v) for v in q] if isinstance(q,(list,tuple)) else float(f'{q:.6g}') if isinstance(q,float) else q
+    path.write_text(json.dumps(tidy(data),indent=1)+'\n')

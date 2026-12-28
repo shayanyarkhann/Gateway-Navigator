@@ -1,0 +1,13 @@
+# Burn sizes printed by the operators, in m/s. Source A: "Operating in a Unique Three Body Orbit With a Stuck Thruster", SmallSat 2024, Tables 2 and 5.
+# https://digitalcommons.usu.edu/cgi/viewcontent.cgi?article=5873&context=smallsat
+# "near" is the date to look around. Dates come from the text of A and of "CAPSTONE: A Summary of a Highly Successful Mission", SmallSat 2023, or from counting orbits.
+name,near,planned,rebuilt
+TCM-3,2022-09-08,2.271,2.417
+TCM-4,2022-10-27,4.190,4.372
+NIM,2022-11-14,17.944,18.07
+ICM-1,2022-11-15,4.268,4.222
+ICM-2,2022-11-18,3.843,3.838
+OMM-5,2022-12-21,0.6192,0.6337
+OMM-10,2023-01-23,0.3143,0.3203
+OMM-13,2023-02-12,0.1870,0.1852
+OMM-22,2023-04-11,0.0636,0.0719
