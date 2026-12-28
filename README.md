@@ -54,7 +54,7 @@ They take about three minutes and need no network. Python 3.11 or newer.
 
 ## Who did what
 
-Shayan directs the project and chose its question. The code and documents are written by Claude, an AI assistant made by Anthropic, working for him.
+Shayan started this project and directs it. The question above came out of a review of the first version, and he approved it. The code and documents are written by Claude, an AI assistant made by Anthropic, working for him.
 
 The theory and the steering rule belong to the researchers and operators cited in the [method](docs/METHOD.md). The trajectory comes from the CAPSTONE navigation team, through [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/). This project isn't affiliated with NASA, JPL or Advanced Space.
 

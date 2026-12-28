@@ -97,7 +97,7 @@ Not exactly. The split looks at one burn at a time. Without a schedule, the earl
 The operators don't plan maintenance burns under 5 cm/s. The spacecraft also fires its thrusters briefly to slow down its spinning wheels, and each of those adds about 1 cm/s. The limit keeps the two apart. The smaller events are still listed.
 
 **Who wrote the code?**
-Claude, an AI assistant made by Anthropic, working for Shayan. Shayan directs the project and chose its question.
+Claude, an AI assistant made by Anthropic, working for Shayan. Shayan started the project and directs it. The question came out of a review of the first version, and he approved it.
 
 ## 10. Words
 
