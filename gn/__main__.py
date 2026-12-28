@@ -8,6 +8,15 @@ def fetch(a):
     s=fetch_mission(M.RAW,M.FIRST_DAY,M.LAST_DAY)
     print(f'{len(s.known)} replies saved in {M.RAW}')
 
+def verify(a):
+    """Ask JPL for everything again and make sure the stored copy still says the same."""
+    from gn.horizons import Store,ask,body
+    s=Store(M.RAW)
+    names=[n for n in sorted(s.known) if n!='about']
+    changed=[n for n in names if body(ask(s.known[n]['url']))!=body(s.load(n))]
+    print(f'{len(names)} blocks checked, {len(changed)} changed'+(': '+', '.join(changed) if changed else ''))
+    if changed: raise SystemExit(1)
+
 def rebuild(a):
     from gn import catalogue as C,results as R
     from gn.horizons import Store,missing_hours
@@ -42,7 +51,7 @@ def check(a):
 def main():
     p=argparse.ArgumentParser(prog='python -m gn',description=__doc__)
     sub=p.add_subparsers(dest='command',required=True)
-    for f,text in((fetch,'download the raw trajectory from JPL'),(rebuild,'rebuild the catalogue, results and figures from the raw trajectory'),(check,'compare the results with what the operators published')):
+    for f,text in((fetch,'download the raw trajectory from JPL'),(verify,'ask JPL again and check that the stored copy still matches'),(rebuild,'rebuild the catalogue, results and figures from the raw trajectory'),(check,'compare the results with what the operators published')):
         sub.add_parser(f.__name__,help=text).set_defaults(run=f)
     a=p.parse_args()
     a.run(a)

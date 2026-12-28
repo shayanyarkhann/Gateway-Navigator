@@ -2,7 +2,7 @@
 from datetime import datetime,timedelta
 from gn.constants import DAY,EPOCH_JD,TDB_MINUS_UTC
 START=datetime(2022,1,1)
-FORMATS=('%Y-%b-%d %H:%M:%S.%f','%Y-%b-%d %H:%M:%S','%Y-%b-%d %H:%M','%Y-%m-%d %H:%M:%S','%Y-%m-%d %H:%M','%Y-%m-%dT%H:%M:%SZ','%Y-%m-%d')
+FORMATS=('%Y-%b-%d %H:%M:%S.%f','%Y-%b-%d %H:%M:%S','%Y-%b-%d %H:%M','%Y-%m-%d %H:%M:%S','%Y-%m-%d %H:%M','%Y-%m-%dT%H:%M:%SZ','%Y-%b-%d','%Y-%m-%d')
 
 def seconds(text):
     """'2022-Dec-21 10:00' (TDB) to seconds since the start of 2022."""

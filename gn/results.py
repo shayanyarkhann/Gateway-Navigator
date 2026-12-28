@@ -74,4 +74,4 @@ def summarise(rows):
 def save(path,data):
     path.parent.mkdir(parents=True,exist_ok=True)
     tidy=lambda q: {k:tidy(v) for k,v in q.items()} if isinstance(q,dict) else [tidy(v) for v in q] if isinstance(q,(list,tuple)) else float(f'{q:.6g}') if isinstance(q,float) else q
-    path.write_text(json.dumps(tidy(data),indent=1)+'\n')
+    path.write_text(json.dumps(tidy(data),indent=1)+'\n',newline='\n')

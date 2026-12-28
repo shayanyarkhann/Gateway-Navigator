@@ -1,0 +1,24 @@
+# Started by hand from the Actions tab. Downloads CAPSTONE's record from JPL Horizons and commits the raw replies with their checksums.
+name: download the trajectory
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: fetch
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install -r requirements.txt
+      - run: python -m gn fetch
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/raw
+          git diff --cached --quiet || git commit -m "Download CAPSTONE's record from JPL Horizons"
+          git push

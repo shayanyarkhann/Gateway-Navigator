@@ -55,7 +55,7 @@ class Store:
         # mtime=0 keeps the zipped file identical from run to run.
         (self.folder/f'{name}.txt.gz').write_bytes(gzip.compress(raw,mtime=0))
         self.known[name]={'url':url,'sha256':_sha(raw),'bytes':len(raw),'retrieved':datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}
-        self.list.write_text(json.dumps(self.known,indent=1,sort_keys=True)+'\n')
+        self.list.write_text(json.dumps(self.known,indent=1,sort_keys=True)+'\n',newline='\n')
     def load(self,name):
         raw=gzip.decompress((self.folder/f'{name}.txt.gz').read_bytes())
         if _sha(raw)!=self.known[name]['sha256']: raise ValueError(f'{name} no longer matches its checksum')
@@ -75,7 +75,7 @@ class Store:
 
 def body(text):
     """The part of a reply that should never change: just the rows, without the date it was asked for."""
-    return '\n'.join(text[text.index('$$SOE'):text.index('$$EOE')].split('\n'))
+    return text[text.index('$$SOE'):text.index('$$EOE')]
 
 def file_name(start): return f'hourly_{datetime.strptime(start,"%Y-%b-%d"):%Y%m%d}'
 
