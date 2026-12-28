@@ -60,8 +60,8 @@ From four burns only. They were used to build the method, so none of this is a t
 
 ## Known problems
 
-1. **JPL can't be reached from the AI workspace.** Its network settings block `ssd.jpl.nasa.gov`. Nothing in the code is waiting, only the data. Any one of these solves it:
-   - Open the [download workflow](https://github.com/shayanyarkhann/Gateway-Navigator/actions/workflows/fetch.yml) on GitHub, press **Run workflow**, then the green button. It takes a few minutes and saves the data to `main`.
+1. **JPL can't be reached from the AI workspace.** Its network settings block `ssd.jpl.nasa.gov`. The download code is ready: it has been run against a stand-in for JPL, and the links it builds were opened by hand and work. Any one of these solves it:
+   - Open the [download workflow](https://github.com/shayanyarkhann/Gateway-Navigator/actions/workflows/fetch.yml) on GitHub, sign in, press **Run workflow**, then the green button. It takes a few minutes and saves the data to `main`.
    - Run `python -m gn fetch` on any computer, then commit `data/raw`.
    - Allow `ssd.jpl.nasa.gov` in the workspace's network settings.
 2. **Tags and releases have to be made on the GitHub website.** The workspace can push branches but not tags.
@@ -70,9 +70,9 @@ From four burns only. They were used to build the method, so none of this is a t
 ## Next actions
 
 1. Get `data/raw` (problem 1), then `git pull`.
-2. `python -m gn rebuild`, then `python -m gn check`. Expect somewhere between 60 and 75 maintenance burns.
+2. `python -m gn rebuild`, then `python -m gn check`. About six minutes. Expect somewhere between 60 and 75 maintenance burns.
 3. Look at every *unclear* event, every burn within two hours of a join, and the gaps in the count.
-4. `python -m gn simulate` and `python -m gn alone`.
+4. `python -m gn simulate` and `python -m gn alone`. Around five minutes each.
 5. Run the analyses in section 8 of the protocol. List every deviation.
 6. Look at each figure. Titles must state what the data shows.
 7. Write `docs/REPORT.md`. Extend `VALIDATION.md` and `EXPLAINED.md` with the results. Rewrite the front page around them.

@@ -72,7 +72,13 @@ The simulated flights use the same gravity model as the finder, so they test the
 
 *Run it:* a short version is in `tests/test_targets.py`. `python -m gn alone` does it for the largest burns in the catalogue. It is slow.
 
-## 6. Installation
+## 6. The download
+
+The whole download runs in the tests against a stand-in for JPL: every block, the checksums, the gaps, and the check that notices a changed record. The links it builds were also opened by hand on 29 December 2026, for the hours around OMM-5 and for the last hours of the record. Both returned the expected states.
+
+*Run it:* `pytest tests/test_download.py`
+
+## 7. Installation
 
 Every push runs the whole test suite on Ubuntu with Python 3.11 and 3.13, and on Windows with Python 3.13. The [Actions page](https://github.com/shayanyarkhann/Gateway-Navigator/actions/workflows/tests.yml) shows each run.
 
