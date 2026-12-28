@@ -35,6 +35,24 @@ def rebuild(a):
     print(f'done in {(time.time()-start)/60:.1f} minutes')
     check(a)
 
+def simulate(a):
+    """Plant burns in made-up flights that start from real states, and count what the finder gets right. The protocol asks for this."""
+    from gn.constants import DAY
+    from gn.events import fit_sunlight
+    from gn.fake import campaign
+    from gn.horizons import Store
+    from gn.results import save
+    from gn.sky import Sky
+    t,y=Store(M.RAW).states()
+    sky=Sky(t[0],t[-1]+10*DAY)
+    push=fit_sunlight(t,y,sky)
+    here=t[:-1]>M.SETTLED
+    out,_=campaign(t[:-1][here],y[:-1][here],push[here],sky)
+    save(M.RESULTS/'simulation.json',out)
+    b=out['five_cm_s_or_more']
+    print(f"Found {b['found']} of {b['planted']} planted burns of 5 cm/s or more. The worst size was off by {100*b['worst_size_error']:.1f}%.")
+    print(f"{out['false_burns_above_2_cm_s']} false burns above 2 cm/s in {out['quiet_days']} quiet days. {'pass' if out['passed'] else 'FAIL'}")
+
 def alone(a):
     """Fly the smallest burn that only holds the orbit, for the largest burns in the catalogue, and compare its size with the quick estimate."""
     import numpy as np
@@ -76,6 +94,7 @@ def main():
     p=argparse.ArgumentParser(prog='python -m gn',description=__doc__)
     sub=p.add_subparsers(dest='command',required=True)
     for f,text in((fetch,'download the raw trajectory from JPL'),(verify,'ask JPL again and check that the stored copy still matches'),(rebuild,'rebuild the catalogue, results and figures from the raw trajectory'),(check,'compare the results with what the operators published'),
+        (simulate,'plant burns in made-up flights and count how many are found'),
         (alone,'fly the orbit-only burns properly, as a check on the split (slow)')):
         q=sub.add_parser(f.__name__,help=text)
         q.set_defaults(run=f)

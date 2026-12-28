@@ -3,7 +3,8 @@ import numpy as np
 import pytest
 from gn import events as E,fake,mission as M
 from gn.clock import seconds_utc
-from gn.constants import CM_S,HOUR
+from gn.constants import CM_S,DAY,HOUR
+from gn.sky import Sky
 
 @pytest.mark.parametrize('name,size,when',[('OMM-5',63.37,'2022-12-21 10:07'),('OMM-10',31.43,'2023-01-23 01:06'),('OMM-13',18.70,'2023-02-12 03:25'),('OMM-22',6.36,'2023-04-11 21:40')])
 def test_the_four_published_burns(windows,sky,name,size,when):
@@ -47,16 +48,12 @@ def test_a_burn_under_a_join_is_marked_unclear(windows,sky):
     t,y=fake.flight(t0,y0,40,E.SUNLIGHT_GUESS,sky,burns=[(t0+19.6*HOUR,dv)],joins=[(20,np.array([0.3,0.1,-0.2,1e-6,-1e-6,1e-6]))],seed=4)
     assert [e.kind for e in E.find(t,y,sky)[0]]==['unclear']
 
-def test_quiet_flight_raises_no_alarm(windows,sky):
-    """A hundred simulated quiet days, with random patches of shadow where sunlight switches off."""
-    alarms=0
-    for n,(t,y) in enumerate(windows.values()):
-        i=len(t)-1
-        for k in range(5):
-            shade=set(np.random.default_rng(10*n+k).integers(0,120,6).tolist())
-            tt,yy=fake.flight(t[i],y[i],120,E.SUNLIGHT_GUESS,sky,shade=shade,seed=100*n+k)
-            alarms+=len(E.find(tt,yy,sky)[0])
-    assert alarms==0
+def test_simulated_flights_meet_the_protocol(windows):
+    """A small version of 'python -m gn simulate': 30 planted burns, each with a file join nearby, and 100 quiet days with patches of shadow."""
+    t,y=(np.concatenate([w[k] for w in windows.values()]) for k in(0,1))
+    out,rows=fake.campaign(t,y,np.full(len(t),E.SUNLIGHT_GUESS),Sky(t.min()-DAY,t.max()+10*DAY),flights=30)
+    assert out['passed'] and out['events_in_quiet_days']==0 and out['false_burns_in_planted_flights']==0
+    assert sum(r['found'] for r in rows)>=28
 
 def test_orbit_numbers_match_the_operators():
     for name,date in(('OMM-5','2022-12-21 10:07'),('OMM-10','2023-01-23 01:06'),('OMM-13','2023-02-12 03:25'),('OMM-22','2023-04-11 21:40')):
