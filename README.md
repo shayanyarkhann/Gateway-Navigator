@@ -83,7 +83,9 @@ python -m pytest                   # about three minutes
 
 ## Who did what
 
-Shayan started this project and directs it. The question above came out of a review of the first version, and he approved it. The code and documents are written by Claude, an AI assistant made by Anthropic, working for him.
+Shayan started this project and directs it. The question above came out of a review of the first version, and he decided and approved it.
+Project lead and research: Shayan yar khan.
+Software development: Shayan yar khan,with AI-assisted implementation and debugging using claude.
 
 The theory and the steering rule belong to the researchers and operators cited in the [report](docs/REPORT.md#references). The trajectory comes from the CAPSTONE navigation team, through [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/). This project isn't affiliated with NASA, JPL or Advanced Space.
 
