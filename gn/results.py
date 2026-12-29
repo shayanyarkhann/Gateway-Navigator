@@ -147,3 +147,7 @@ def harmless(a,b):
     """Processors round differently, and that can move the last printed digit of a number, or the time of a file join by a few seconds."""
     if 'T' in a+b: return 'T' in a and 'T' in b and abs(when({'time_utc':a})-when({'time_utc':b}))<=5
     return abs(float(a)-float(b))<=max(0.002,0.001*abs(float(a)))
+
+def same_file(a,b):
+    found=changes(a.read_text(encoding='utf-8'),b.read_text(encoding='utf-8'))
+    return found is not None and all(harmless(*q) for q in found)

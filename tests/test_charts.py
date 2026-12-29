@@ -38,8 +38,9 @@ def test_what_the_record_holds():
     assert H.holds(11,10,12)=='neither'
 
 def test_the_saved_comparison_follows_from_the_tables(tmp_path):
-    R.save(tmp_path/'a.json',H.compare(ROWS))
-    assert json.loads((tmp_path/'a.json').read_text(encoding='utf-8'))=={k:v for k,v in SAVED.items() if k!='hours_later_on_the_chart'}
+    later='hours_later_on_the_chart' # this one needs the whole trajectory, so take it from the file
+    R.save(tmp_path/'a.json',H.compare(ROWS)|{later:SAVED[later]})
+    assert R.same_file(tmp_path/'a.json',M.RESULTS/'operators_charts.json')
 
 def test_rounding_passes_and_real_changes_dont():
     old='OMM-5,2022-12-21T10:06:58Z,63.367,flown\n'

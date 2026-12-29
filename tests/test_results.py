@@ -10,8 +10,8 @@ FROZEN,RECORD,CHARTS=(json.loads((M.RESULTS/f'{n}.json').read_text(encoding='utf
 def test_the_results_follow_from_the_catalogue(tmp_path):
     R.save(tmp_path/'a.json',R.summarise([r for r in ROWS if r['found_by']=='rule']))
     R.save(tmp_path/'b.json',R.flight_record(ROWS,LAPS))
-    assert (tmp_path/'a.json').read_text(encoding='utf-8')==(M.RESULTS/'summary.json').read_text(encoding='utf-8')
-    assert (tmp_path/'b.json').read_text(encoding='utf-8')==(M.RESULTS/'flight_record.json').read_text(encoding='utf-8')
+    assert R.same_file(tmp_path/'a.json',M.RESULTS/'summary.json')
+    assert R.same_file(tmp_path/'b.json',M.RESULTS/'flight_record.json')
 
 def test_every_row_makes_sense():
     names=[r['name'] for r in ROWS]

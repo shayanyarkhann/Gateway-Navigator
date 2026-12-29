@@ -1,6 +1,7 @@
 """Our list against the charts in the operators' own paper.
 We only looked at those charts after the list was public, and changed nothing in it to fit them. That makes this the fairest test the list has had."""
 import re
+from math import fsum # adds decimals exactly. The built-in sum rounds differently before Python 3.12
 import numpy as np
 from gn import mission as M,stats as S,targets as T
 from gn.catalogue import when
@@ -67,7 +68,7 @@ def size_summary(burns,ours):
     last=max(number(b['name']) for b in burns)
     raw=[b['record_cms'] or 0 for b in burns]+[r['size_cms'] for n,r in ours.items() if r['status']=='never flown' and number(n)<=last]
     return {'burns':len(burns),'median_off':float(np.median(abs(off))),'within_5_percent':int((abs(off)<=0.05).sum()),'within_10_percent':int((abs(off)<=0.1).sum()),'worst':{'name':worst['name'],'off':worst['off']},
-        'total_here_ms':sum(b['here_cms'] for b in burns)/100,'total_operators_ms':sum(b['outcome_cms'] for b in burns)/100,'total_as_recorded_ms':sum(raw)/100,
+        'total_here_ms':fsum(b['here_cms'] for b in burns)/100,'total_operators_ms':fsum(b['outcome_cms'] for b in burns)/100,'total_as_recorded_ms':fsum(raw)/100,
         'record_holds':{k:sum(b['record_holds']==k for b in burns) for k in('the plan','the outcome','neither','nothing')},'corrected_burns':len(sharp),'corrected_within_twice_the_blur':sum(sharp)}
 
 def turns(burns,theirs,ours):
