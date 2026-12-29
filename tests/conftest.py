@@ -11,7 +11,7 @@ HERE=Path(__file__).parent/'data'
 def windows():
     """Four short stretches, sampled every six hours, each holding one burn whose size the operators published."""
     out={}
-    for line in (HERE/'six_hourly_windows.txt').read_text().splitlines():
+    for line in (HERE/'six_hourly_windows.txt').read_text(encoding='utf-8').splitlines():
         if line[:1]!='W': continue
         p=line.split()
         out.setdefault('OMM-'+p[0][1:],[]).append([round((float(p[1])-EPOCH_JD)*DAY)]+[float(q) for q in p[2:]])
@@ -20,7 +20,7 @@ def windows():
 @pytest.fixture(scope='session')
 def hourly():
     """Two hourly stretches: one with a file join just after a close pass by the Moon, one with burn OMM-5."""
-    rows=[q.split() for q in (HERE/'hourly_sample.txt').read_text().splitlines()]
+    rows=[q.split() for q in (HERE/'hourly_sample.txt').read_text(encoding='utf-8').splitlines()]
     t=np.array([seconds(r[0]+' '+r[1]) for r in rows])
     y=np.array([[float(q) for q in r[2:]] for r in rows])
     cut=int(np.flatnonzero(np.diff(t)>3600)[0])+1

@@ -13,7 +13,7 @@ sky=Ephemeris(de421)
 def states():
     out={}
     for name in glob.glob('data/raw/hourly_*.txt.gz'):
-        text=gzip.open(name,'rt').read()
+        text=gzip.open(name,'rt',encoding='utf-8').read()
         for line in text[text.index('$$SOE')+6:text.index('$$EOE')].splitlines():
             p=line.split(',')
             out[datetime.strptime(p[1].strip()[5:22],'%Y-%b-%d %H:%M')]=np.array([float(q) for q in p[2:8]])

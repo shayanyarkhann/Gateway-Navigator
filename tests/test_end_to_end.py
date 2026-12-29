@@ -45,7 +45,7 @@ def test_raw_text_to_pictures(flight,tmp_path,monkeypatch):
     table=C.read(tmp_path/'burns.csv')
     R.save(tmp_path/'summary.json',R.summarise(table))
     R.save(tmp_path/'flight_record.json',R.flight_record(table,[]))
-    assert json.loads((tmp_path/'summary.json').read_text())['maintenance_burns']==3
+    assert json.loads((tmp_path/'summary.json').read_text(encoding='utf-8'))['maintenance_burns']==3
     F.draw_all(t2,y2,table,events,push)
     assert len(list((tmp_path/'figures').glob('*.png')))==7
 

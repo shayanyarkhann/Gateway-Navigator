@@ -24,7 +24,7 @@ NOTES={'TCM-1b':'The name is a guess. The operators list 1a and 1c only.','NIM':
 def orbit_number(t): return 5+round((t-FIFTH)/(ORBIT_DAYS*DAY))
 
 def table(name):
-    lines=[q for q in (DATA/name).read_text().splitlines() if q and q[0]!='#']
+    lines=[q for q in (DATA/name).read_text(encoding='utf-8').splitlines() if q and q[0]!='#']
     return list(csv.DictReader(lines))
 
 def published(name='published_burns.csv'): return [{'name':r['name'],'near':seconds(r['near']),'planned':float(r['planned'])*100,'rebuilt':float(r['rebuilt'])*100} for r in table(name)]

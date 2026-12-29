@@ -5,13 +5,13 @@ import pytest
 from gn import catalogue as C,mission as M,results as R
 ROWS=C.read(M.DATA/'capstone_burns.csv')
 LAPS=C.read(M.DATA/'cancelled_burns.csv')
-FROZEN,RECORD=(json.loads((M.RESULTS/f'{n}.json').read_text()) for n in('summary','flight_record'))
+FROZEN,RECORD=(json.loads((M.RESULTS/f'{n}.json').read_text(encoding='utf-8')) for n in('summary','flight_record'))
 
 def test_the_results_follow_from_the_catalogue(tmp_path):
     R.save(tmp_path/'a.json',R.summarise([r for r in ROWS if r['found_by']=='rule']))
     R.save(tmp_path/'b.json',R.flight_record(ROWS,LAPS))
-    assert (tmp_path/'a.json').read_text()==(M.RESULTS/'summary.json').read_text()
-    assert (tmp_path/'b.json').read_text()==(M.RESULTS/'flight_record.json').read_text()
+    assert (tmp_path/'a.json').read_text(encoding='utf-8')==(M.RESULTS/'summary.json').read_text(encoding='utf-8')
+    assert (tmp_path/'b.json').read_text(encoding='utf-8')==(M.RESULTS/'flight_record.json').read_text(encoding='utf-8')
 
 def test_every_row_makes_sense():
     names=[r['name'] for r in ROWS]
@@ -44,6 +44,6 @@ def test_the_documents_quote_the_results():
         'docs/REPORT.md':[f"{b['hold_ms']:.2f}",f"{b['total_ms']:.2f} m/s",f"{100*b['share']:.0f}%",f"{100*b['range95'][0]:.0f}% to {100*b['range95'][1]:.0f}%",f"{100*FROZEN['measurement_3_share']['share']:.0f}%",f"{p['median_miss_deg']:.2f}°",words[lost],
             f"{RECORD['after_a_cancelled_burn']['median_grew']:.1f}",f"{100*b['schedule_first']['share']:.0f}%"]}
     for name,numbers in want.items():
-        text=(M.ROOT/name).read_text().lower()
+        text=(M.ROOT/name).read_text(encoding='utf-8').lower()
         missing=[n for n in numbers if n.lower() not in text]
         assert not missing,f'{name} should mention {missing}'

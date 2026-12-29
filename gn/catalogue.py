@@ -96,7 +96,7 @@ def write(path,rows,first=(),last=()):
     names=list(dict.fromkeys(k for r in rows for k in r))
     names=[*first,*(k for k in names if k not in first+last),*last]
     def show(k,v): return '' if v is None else v if isinstance(v,str) else f'{v:.{DIGITS.get(k,3)}f}' if isinstance(v,float) else v
-    with open(path,'w',newline='') as f:
+    with open(path,'w',newline='',encoding='utf-8') as f:
         w=csv.writer(f,lineterminator='\n')
         w.writerow(names)
         w.writerows([show(k,r.get(k)) for k in names] for r in rows)
@@ -106,7 +106,7 @@ def read(path):
         if q=='': return None
         try: return float(q)
         except ValueError: return q
-    with open(path) as f: return [{k:value(v) for k,v in r.items()} for r in csv.DictReader(f)]
+    with open(path,encoding='utf-8') as f: return [{k:value(v) for k,v in r.items()} for r in csv.DictReader(f)]
 
 def event_rows(events): return [{'time_utc':utc(e.t),'kind':e.kind if e.state is None else 'left out','size_cms':e.size,'paths_miss_m':e.miss} for e in events]
 

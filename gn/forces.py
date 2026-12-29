@@ -7,7 +7,7 @@ FIELD_DEGREE=12
 
 def _load_field(degree=FIELD_DEGREE):
     table={}
-    for line in files('gn').joinpath('data/moon_gravity.csv').read_text().splitlines():
+    for line in files('gn').joinpath('data/moon_gravity.csv').read_text(encoding='utf-8').splitlines():
         if line[:1] in '#n': continue
         n,m,c,s=line.split(',')
         n,m=int(n),int(m)

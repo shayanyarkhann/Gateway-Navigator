@@ -105,7 +105,7 @@ def alone(a):
 
 def check(a):
     import json
-    s,w=(json.loads((M.RESULTS/f'{n}.json').read_text()) for n in('summary','flight_record'))
+    s,w=(json.loads((M.RESULTS/f'{n}.json').read_text(encoding='utf-8')) for n in('summary','flight_record'))
     say=lambda ok: 'pass' if ok else 'FAIL'
     print('\nTHE PROTOCOL, AS FROZEN BEFORE THE RECORD WAS OPENED\nSizes against the operators:')
     for q in s['published_sizes']: print(f"  {q['name']:7s} "+(f"{q['size_cms']:9.2f} cm/s, planned {q['planned_cms']:9.2f}, rebuilt {q['rebuilt_cms']:9.2f}, {100*q['off_by']:+.2f}% from {q['closest_to']}" if q['found'] else 'not found')+f"  {say(q['passed'])}")

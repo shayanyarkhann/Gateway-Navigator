@@ -67,7 +67,7 @@ def test_summary_on_made_up_burns(tmp_path):
     f=s['measurement_3_share']
     assert f['share']==pytest.approx(0.6) and f['schedule_first']['share']==pytest.approx(0.29)
     R.save(tmp_path/'s.json',s)
-    assert json.loads((tmp_path/'s.json').read_text())['maintenance_burns']==30
+    assert json.loads((tmp_path/'s.json').read_text(encoding='utf-8'))['maintenance_burns']==30
 
 def test_a_burn_that_leaves_the_orbit_is_listed_but_not_split():
     rows=fake_rows()

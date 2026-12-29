@@ -48,14 +48,14 @@ class Store:
     def __init__(self,folder):
         self.folder=Path(folder)
         self.list=self.folder/'manifest.json'
-        self.known=json.loads(self.list.read_text()) if self.list.exists() else {}
+        self.known=json.loads(self.list.read_text(encoding='utf-8')) if self.list.exists() else {}
     def save(self,name,url,text):
         self.folder.mkdir(parents=True,exist_ok=True)
         raw=text.encode()
         # mtime=0 keeps the zipped file identical from run to run.
         (self.folder/f'{name}.txt.gz').write_bytes(gzip.compress(raw,mtime=0))
         self.known[name]={'url':url,'sha256':_sha(raw),'bytes':len(raw),'retrieved':datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')}
-        self.list.write_text(json.dumps(self.known,indent=1,sort_keys=True)+'\n',newline='\n')
+        self.list.write_text(json.dumps(self.known,indent=1,sort_keys=True)+'\n',newline='\n',encoding='utf-8')
     def load(self,name):
         raw=gzip.decompress((self.folder/f'{name}.txt.gz').read_bytes())
         if _sha(raw)!=self.known[name]['sha256']: raise ValueError(f'{name} no longer matches its checksum')

@@ -175,7 +175,7 @@ def orbit(t,y,burns):
     keep(f,'orbit')
 
 def draw_all(t,y,rows,events,push):
-    s,w=(json.loads((M.RESULTS/f'{n}.json').read_text()) for n in('summary','flight_record'))
+    s,w=(json.loads((M.RESULTS/f'{n}.json').read_text(encoding='utf-8')) for n in('summary','flight_record'))
     burns=[r for r in rows if r['kind']=='maintenance']
     stay=[b for b in burns if b['flown_hold_cms'] is not None]
     fuel_split(burns,w)
