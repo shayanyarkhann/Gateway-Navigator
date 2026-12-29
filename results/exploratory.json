@@ -1,0 +1,741 @@
+{
+ "size_and_purpose": {
+  "burns": 74,
+  "rank_correlation": -0.220555,
+  "chance_by_luck": 0.0581,
+  "median_hold_share_bigger_half": 0.807327,
+  "median_hold_share_smaller_half": 0.900313
+ },
+ "plan_changes": {
+  "usual_position_deg": 191.4,
+  "later_burns": 27,
+  "groups": [
+   {
+    "first": "OMM-146",
+    "last": "OMM-201",
+    "burns": 27,
+    "median_position_deg": 190.5,
+    "closer_target": [
+     3
+    ],
+    "median_miss_7_deg": 6.788
+   }
+  ]
+ },
+ "counts": {
+  "events": {
+   "insertion": 3,
+   "join": 133,
+   "maintenance": 75,
+   "small": 126,
+   "transfer": 6,
+   "unclear": 5
+  },
+  "small_after_insertion": 110,
+  "small_total_cms": 55.3081,
+  "small_median_cms": 0.157709,
+  "small_per_year": 30.1384,
+  "join_median_jump_m": 3483.61,
+  "burns_within_two_hours_of_a_join": []
+ },
+ "next_file": {
+  "known_burns": [
+   {
+    "name": "OMM-10",
+    "recorded_cms": 31.4279,
+    "next_file_cms": 31.9546,
+    "blur_cms": 0.067571,
+    "operators_cms": 32.03,
+    "passed": true
+   },
+   {
+    "name": "OMM-13",
+    "recorded_cms": 18.6806,
+    "next_file_cms": 17.6997,
+    "blur_cms": 1.28418,
+    "operators_cms": 18.52,
+    "passed": true
+   },
+   {
+    "name": "OMM-22",
+    "recorded_cms": 6.36325,
+    "next_file_cms": 7.252,
+    "blur_cms": 1.3502,
+    "operators_cms": 7.19,
+    "passed": true
+   }
+  ],
+  "usable": true,
+  "typical": {
+   "burns": 73,
+   "mean_size_change_cms": 6.15822,
+   "mean_size_change_share": 0.22133,
+   "mean_turn_deg": 15.4833,
+   "median_blur_cms": 0.811451,
+   "operators_say": {
+    "size_cms": 4.57,
+    "size_share": 0.13,
+    "pointing_deg": 6.08
+   }
+  },
+  "burns": [
+   {
+    "name": "OMM-5",
+    "recorded_cms": 63.367,
+    "size_cms": 63.4292,
+    "turned_deg": 0.0562918,
+    "gap_km": 0.389618,
+    "blur_cms": 0.172011,
+    "hours_to_next_file": 59.8645
+   },
+   {
+    "name": "OMM-10",
+    "recorded_cms": 31.4279,
+    "size_cms": 31.9546,
+    "turned_deg": 1.10785,
+    "gap_km": 0.150904,
+    "blur_cms": 0.067571,
+    "hours_to_next_file": 57.8858
+   },
+   {
+    "name": "OMM-13",
+    "recorded_cms": 18.6806,
+    "size_cms": 17.6997,
+    "turned_deg": 4.67548,
+    "gap_km": 2.79084,
+    "blur_cms": 1.28418,
+    "hours_to_next_file": 236.557
+   },
+   {
+    "name": "OMM-18",
+    "recorded_cms": 44.9855,
+    "size_cms": 42.5448,
+    "turned_deg": 3.16841,
+    "gap_km": 0.569346,
+    "blur_cms": 0.328665,
+    "hours_to_next_file": 64.2975
+   },
+   {
+    "name": "OMM-19",
+    "recorded_cms": 7.68019,
+    "size_cms": 0.387034,
+    "turned_deg": 120.63,
+    "gap_km": 0.39606,
+    "blur_cms": 0.199944,
+    "hours_to_next_file": 62.0615
+   },
+   {
+    "name": "OMM-20",
+    "recorded_cms": 15.525,
+    "size_cms": 15.6902,
+    "turned_deg": 3.2691,
+    "gap_km": 2.50108,
+    "blur_cms": 1.15276,
+    "hours_to_next_file": 218.892
+   },
+   {
+    "name": "OMM-22",
+    "recorded_cms": 6.36325,
+    "size_cms": 7.252,
+    "turned_deg": 12.9019,
+    "gap_km": 3.07759,
+    "blur_cms": 1.3502,
+    "hours_to_next_file": 386.312
+   },
+   {
+    "name": "OMM-25",
+    "recorded_cms": 13.3735,
+    "size_cms": 1.79515,
+    "turned_deg": 49.2407,
+    "gap_km": 2.56182,
+    "blur_cms": 1.1151,
+    "hours_to_next_file": 72.3093
+   },
+   {
+    "name": "OMM-26",
+    "recorded_cms": 17.7154,
+    "size_cms": 17.3134,
+    "turned_deg": 0.552164,
+    "gap_km": 2.47094,
+    "blur_cms": 1.16305,
+    "hours_to_next_file": 232.141
+   },
+   {
+    "name": "OMM-28",
+    "recorded_cms": 13.0972,
+    "size_cms": 12.9625,
+    "turned_deg": 4.98862,
+    "gap_km": 7.23235,
+    "blur_cms": 3.74987,
+    "hours_to_next_file": 81.4755
+   },
+   {
+    "name": "OMM-32",
+    "recorded_cms": 13.415,
+    "size_cms": 13.564,
+    "turned_deg": 3.13571,
+    "gap_km": 0.426379,
+    "blur_cms": 0.294181,
+    "hours_to_next_file": 38.6421
+   },
+   {
+    "name": "OMM-36",
+    "recorded_cms": 13.5377,
+    "size_cms": 13.7169,
+    "turned_deg": 0.920068,
+    "gap_km": 1.13646,
+    "blur_cms": 0.633786,
+    "hours_to_next_file": 368.217
+   },
+   {
+    "name": "OMM-39",
+    "recorded_cms": 14.9595,
+    "size_cms": 15.659,
+    "turned_deg": 11.5872,
+    "gap_km": 5.39865,
+    "blur_cms": 2.50188,
+    "hours_to_next_file": 534.406
+   },
+   {
+    "name": "OMM-43",
+    "recorded_cms": 30.8849,
+    "size_cms": 31.3931,
+    "turned_deg": 2.25992,
+    "gap_km": 2.63898,
+    "blur_cms": 1.41904,
+    "hours_to_next_file": 200.128
+   },
+   {
+    "name": "OMM-49",
+    "recorded_cms": 46.5524,
+    "size_cms": 39.4851,
+    "turned_deg": 2.49315,
+    "gap_km": 1.14181,
+    "blur_cms": 0.544615,
+    "hours_to_next_file": 54.3804
+   },
+   {
+    "name": "OMM-52",
+    "recorded_cms": 78.836,
+    "size_cms": 75.5851,
+    "turned_deg": 0.728653,
+    "gap_km": 0.252052,
+    "blur_cms": 0.107865,
+    "hours_to_next_file": 83.535
+   },
+   {
+    "name": "OMM-53",
+    "recorded_cms": 6.21934,
+    "size_cms": 5.21288,
+    "turned_deg": 10.6557,
+    "gap_km": 0.367943,
+    "blur_cms": 0.210308,
+    "hours_to_next_file": 44.6455
+   },
+   {
+    "name": "OMM-60",
+    "recorded_cms": 49.251,
+    "size_cms": 49.3107,
+    "turned_deg": 0.0340315,
+    "gap_km": 0.513276,
+    "blur_cms": 0.220172,
+    "hours_to_next_file": 239.947
+   },
+   {
+    "name": "OMM-62",
+    "recorded_cms": 28.8878,
+    "size_cms": 25.5305,
+    "turned_deg": 13.4057,
+    "gap_km": 9.61227,
+    "blur_cms": 3.97498,
+    "hours_to_next_file": 225.887
+   },
+   {
+    "name": "OMM-64",
+    "recorded_cms": 23.3332,
+    "size_cms": 25.0169,
+    "turned_deg": 5.13954,
+    "gap_km": 11.0265,
+    "blur_cms": 5.31915,
+    "hours_to_next_file": 225.796
+   },
+   {
+    "name": "OMM-66",
+    "recorded_cms": 10.6086,
+    "size_cms": 8.28659,
+    "turned_deg": 11.9145,
+    "gap_km": 0.652449,
+    "blur_cms": 0.288975,
+    "hours_to_next_file": 222.892
+   },
+   {
+    "name": "OMM-69",
+    "recorded_cms": 21.0249,
+    "size_cms": 0.245759,
+    "turned_deg": 137.558,
+    "gap_km": 0.718469,
+    "blur_cms": 0.450322,
+    "hours_to_next_file": 52.8875
+   },
+   {
+    "name": "OMM-70",
+    "recorded_cms": 51.1656,
+    "size_cms": 10.9438,
+    "turned_deg": 50.8922,
+    "gap_km": 39.5245,
+    "blur_cms": 18.7817,
+    "hours_to_next_file": 74.456
+   },
+   {
+    "name": "OMM-71",
+    "recorded_cms": 46.911,
+    "size_cms": 39.2849,
+    "turned_deg": 0.934903,
+    "gap_km": 0.37488,
+    "blur_cms": 0.156553,
+    "hours_to_next_file": 67.208
+   },
+   {
+    "name": "OMM-72",
+    "recorded_cms": 16.5163,
+    "size_cms": 16.1859,
+    "turned_deg": 3.99643,
+    "gap_km": 0.391667,
+    "blur_cms": 0.156377,
+    "hours_to_next_file": 68.8066
+   },
+   {
+    "name": "OMM-76",
+    "recorded_cms": 27.2389,
+    "size_cms": 26.5653,
+    "turned_deg": 1.70579,
+    "gap_km": 2.8595,
+    "blur_cms": 1.37552,
+    "hours_to_next_file": 53.6336
+   },
+   {
+    "name": "OMM-80",
+    "recorded_cms": 31.1524,
+    "size_cms": 0.150771,
+    "turned_deg": 40.0515,
+    "gap_km": 0.29405,
+    "blur_cms": 0.130878,
+    "hours_to_next_file": 60.4659
+   },
+   {
+    "name": "OMM-81",
+    "recorded_cms": 74.1247,
+    "size_cms": 9.15601,
+    "turned_deg": 6.23354,
+    "gap_km": 3.54116,
+    "blur_cms": 1.4311,
+    "hours_to_next_file": 81.9449
+   },
+   {
+    "name": "OMM-82",
+    "recorded_cms": 61.0162,
+    "size_cms": 35.2414,
+    "turned_deg": 4.98593,
+    "gap_km": 3.22231,
+    "blur_cms": 1.64934,
+    "hours_to_next_file": 54.9765
+   },
+   {
+    "name": "OMM-83",
+    "recorded_cms": 54.078,
+    "size_cms": 56.6377,
+    "turned_deg": 1.23711,
+    "gap_km": 0.634382,
+    "blur_cms": 0.269161,
+    "hours_to_next_file": 63.1439
+   },
+   {
+    "name": "OMM-85",
+    "recorded_cms": 22.1672,
+    "size_cms": 1.8468,
+    "turned_deg": 131.923,
+    "gap_km": 1.22603,
+    "blur_cms": 0.6323,
+    "hours_to_next_file": 49.4703
+   },
+   {
+    "name": "OMM-86",
+    "recorded_cms": 30.527,
+    "size_cms": 133.765,
+    "turned_deg": 60.1996,
+    "gap_km": 249.354,
+    "blur_cms": 117.786,
+    "hours_to_next_file": 531.217
+   },
+   {
+    "name": "OMM-90",
+    "recorded_cms": 36.8758,
+    "size_cms": 36.4512,
+    "turned_deg": 0.523328,
+    "gap_km": 4.5609,
+    "blur_cms": 1.83998,
+    "hours_to_next_file": 226.463
+   },
+   {
+    "name": "OMM-92",
+    "recorded_cms": 26.7036,
+    "size_cms": 25.5789,
+    "turned_deg": 0.542709,
+    "gap_km": 6.14847,
+    "blur_cms": 2.46725,
+    "hours_to_next_file": 224.707
+   },
+   {
+    "name": "OMM-98",
+    "recorded_cms": 12.9458,
+    "size_cms": 13.1082,
+    "turned_deg": 4.6597,
+    "gap_km": 1.62762,
+    "blur_cms": 0.619179,
+    "hours_to_next_file": 238.558
+   },
+   {
+    "name": "OMM-102",
+    "recorded_cms": 11.4516,
+    "size_cms": 11.7666,
+    "turned_deg": 5.96458,
+    "gap_km": 1.56896,
+    "blur_cms": 0.684328,
+    "hours_to_next_file": 378.058
+   },
+   {
+    "name": "OMM-105",
+    "recorded_cms": 13.2463,
+    "size_cms": 13.3867,
+    "turned_deg": 5.9767,
+    "gap_km": 2.4914,
+    "blur_cms": 1.08581,
+    "hours_to_next_file": 367.553
+   },
+   {
+    "name": "OMM-111",
+    "recorded_cms": 10.5527,
+    "size_cms": 16.8052,
+    "turned_deg": 31.7114,
+    "gap_km": 17.5331,
+    "blur_cms": 9.80879,
+    "hours_to_next_file": 382.054
+   },
+   {
+    "name": "OMM-114",
+    "recorded_cms": 19.0492,
+    "size_cms": 19.8865,
+    "turned_deg": 0.969753,
+    "gap_km": 0.33703,
+    "blur_cms": 0.169072,
+    "hours_to_next_file": 50.8873
+   },
+   {
+    "name": "OMM-119",
+    "recorded_cms": 24.4055,
+    "size_cms": 25.5479,
+    "turned_deg": 4.92976,
+    "gap_km": 3.2624,
+    "blur_cms": 1.7358,
+    "hours_to_next_file": 203.467
+   },
+   {
+    "name": "OMM-126",
+    "recorded_cms": 22.1891,
+    "size_cms": 23.5525,
+    "turned_deg": 2.43374,
+    "gap_km": 0.856038,
+    "blur_cms": 0.427861,
+    "hours_to_next_file": 203.804
+   },
+   {
+    "name": "OMM-130",
+    "recorded_cms": 11.5102,
+    "size_cms": 12.3933,
+    "turned_deg": 3.57331,
+    "gap_km": 0.836245,
+    "blur_cms": 0.371574,
+    "hours_to_next_file": 59.3911
+   },
+   {
+    "name": "OMM-135",
+    "recorded_cms": 15.7896,
+    "size_cms": 16.9351,
+    "turned_deg": 9.26844,
+    "gap_km": 7.00657,
+    "blur_cms": 3.54004,
+    "hours_to_next_file": 392.977
+   },
+   {
+    "name": "OMM-138",
+    "recorded_cms": 30.2005,
+    "size_cms": 0.0405505,
+    "turned_deg": 95.6406,
+    "gap_km": 0.506088,
+    "blur_cms": 0.239022,
+    "hours_to_next_file": 70.9721
+   },
+   {
+    "name": "OMM-139",
+    "recorded_cms": 55.8352,
+    "size_cms": 54.2843,
+    "turned_deg": 2.09123,
+    "gap_km": 4.51551,
+    "blur_cms": 2.03437,
+    "hours_to_next_file": 210.546
+   },
+   {
+    "name": "OMM-141",
+    "recorded_cms": 17.4993,
+    "size_cms": 17.2255,
+    "turned_deg": 1.71192,
+    "gap_km": 0.538036,
+    "blur_cms": 0.288677,
+    "hours_to_next_file": 35.5449
+   },
+   {
+    "name": "OMM-145",
+    "recorded_cms": 39.6334,
+    "size_cms": 41.0592,
+    "turned_deg": 1.16889,
+    "gap_km": 0.226813,
+    "blur_cms": 0.106003,
+    "hours_to_next_file": 54.9691
+   },
+   {
+    "name": "OMM-146",
+    "recorded_cms": 79.1625,
+    "size_cms": 81.3068,
+    "turned_deg": 2.4248,
+    "gap_km": 5.07258,
+    "blur_cms": 2.04901,
+    "hours_to_next_file": 410.957
+   },
+   {
+    "name": "OMM-149",
+    "recorded_cms": 28.3964,
+    "size_cms": 28.7368,
+    "turned_deg": 35.37,
+    "gap_km": 3.30596,
+    "blur_cms": 1.7149,
+    "hours_to_next_file": 49.3896
+   },
+   {
+    "name": "OMM-150",
+    "recorded_cms": 48.4923,
+    "size_cms": 49.5066,
+    "turned_deg": 4.41762,
+    "gap_km": 6.10519,
+    "blur_cms": 3.16112,
+    "hours_to_next_file": 354.31
+   },
+   {
+    "name": "OMM-153",
+    "recorded_cms": 22.2336,
+    "size_cms": 23.1808,
+    "turned_deg": 3.38278,
+    "gap_km": 1.45895,
+    "blur_cms": 0.74077,
+    "hours_to_next_file": 51.3898
+   },
+   {
+    "name": "OMM-154",
+    "recorded_cms": 22.3744,
+    "size_cms": 22.5958,
+    "turned_deg": 0.896416,
+    "gap_km": 0.54949,
+    "blur_cms": 0.226309,
+    "hours_to_next_file": 231.471
+   },
+   {
+    "name": "OMM-156",
+    "recorded_cms": 9.76691,
+    "size_cms": 0.135886,
+    "turned_deg": 98.9822,
+    "gap_km": 0.430008,
+    "blur_cms": 0.171843,
+    "hours_to_next_file": 69.3119
+   },
+   {
+    "name": "OMM-157",
+    "recorded_cms": 31.9035,
+    "size_cms": 31.9979,
+    "turned_deg": 1.15385,
+    "gap_km": 0.739563,
+    "blur_cms": 0.341676,
+    "hours_to_next_file": 44.256
+   },
+   {
+    "name": "OMM-158",
+    "recorded_cms": 8.52419,
+    "size_cms": 9.10629,
+    "turned_deg": 11.4873,
+    "gap_km": 0.681716,
+    "blur_cms": 0.353276,
+    "hours_to_next_file": 49.3952
+   },
+   {
+    "name": "OMM-163",
+    "recorded_cms": 16.3389,
+    "size_cms": 17.5549,
+    "turned_deg": 8.68893,
+    "gap_km": 7.54236,
+    "blur_cms": 3.2877,
+    "hours_to_next_file": 222.975
+   },
+   {
+    "name": "OMM-165",
+    "recorded_cms": 22.265,
+    "size_cms": 22.1676,
+    "turned_deg": 1.03344,
+    "gap_km": 0.488421,
+    "blur_cms": 0.223809,
+    "hours_to_next_file": 73.4659
+   },
+   {
+    "name": "OMM-166",
+    "recorded_cms": 31.7429,
+    "size_cms": 35.5961,
+    "turned_deg": 5.22291,
+    "gap_km": 3.83934,
+    "blur_cms": 1.73591,
+    "hours_to_next_file": 58.3035
+   },
+   {
+    "name": "OMM-167",
+    "recorded_cms": 18.4864,
+    "size_cms": 17.4386,
+    "turned_deg": 7.13569,
+    "gap_km": 4.27459,
+    "blur_cms": 1.65161,
+    "hours_to_next_file": 224.256
+   },
+   {
+    "name": "OMM-171",
+    "recorded_cms": 14.4835,
+    "size_cms": 9.11733,
+    "turned_deg": 18.1266,
+    "gap_km": 13.8396,
+    "blur_cms": 7.63496,
+    "hours_to_next_file": 505.701
+   },
+   {
+    "name": "OMM-175",
+    "recorded_cms": 24.2006,
+    "size_cms": 23.3966,
+    "turned_deg": 3.67086,
+    "gap_km": 6.19707,
+    "blur_cms": 2.65654,
+    "hours_to_next_file": 223.616
+   },
+   {
+    "name": "OMM-178",
+    "recorded_cms": 9.52278,
+    "size_cms": 8.91793,
+    "turned_deg": 9.275,
+    "gap_km": 4.07337,
+    "blur_cms": 1.66222,
+    "hours_to_next_file": 222.971
+   },
+   {
+    "name": "OMM-182",
+    "recorded_cms": 9.82383,
+    "size_cms": 10.6633,
+    "turned_deg": 8.25429,
+    "gap_km": 3.5816,
+    "blur_cms": 1.60234,
+    "hours_to_next_file": 57.5614
+   },
+   {
+    "name": "OMM-184",
+    "recorded_cms": 8.39465,
+    "size_cms": 8.6323,
+    "turned_deg": 4.2382,
+    "gap_km": 0.989822,
+    "blur_cms": 0.395821,
+    "hours_to_next_file": 57.7383
+   },
+   {
+    "name": "OMM-186",
+    "recorded_cms": 15.7056,
+    "size_cms": 18.9801,
+    "turned_deg": 5.71829,
+    "gap_km": 5.08543,
+    "blur_cms": 2.40588,
+    "hours_to_next_file": 370.559
+   },
+   {
+    "name": "OMM-191",
+    "recorded_cms": 26.7675,
+    "size_cms": 30.0837,
+    "turned_deg": 2.62148,
+    "gap_km": 1.62617,
+    "blur_cms": 0.67793,
+    "hours_to_next_file": 64.2232
+   },
+   {
+    "name": "OMM-193",
+    "recorded_cms": 13.8374,
+    "size_cms": 14.0269,
+    "turned_deg": 2.21897,
+    "gap_km": 1.14589,
+    "blur_cms": 0.755559,
+    "hours_to_next_file": 348.909
+   },
+   {
+    "name": "OMM-196",
+    "recorded_cms": 34.9371,
+    "size_cms": 38.462,
+    "turned_deg": 2.52301,
+    "gap_km": 2.99577,
+    "blur_cms": 1.23767,
+    "hours_to_next_file": 75.2208
+   },
+   {
+    "name": "OMM-198",
+    "recorded_cms": 10.0002,
+    "size_cms": 9.84244,
+    "turned_deg": 6.33674,
+    "gap_km": 3.69981,
+    "blur_cms": 1.76361,
+    "hours_to_next_file": 52.8113
+   },
+   {
+    "name": "OMM-199",
+    "recorded_cms": 17.9285,
+    "size_cms": 17.7753,
+    "turned_deg": 11.8677,
+    "gap_km": 0.229157,
+    "blur_cms": 0.169276,
+    "hours_to_next_file": 54.5784
+   },
+   {
+    "name": "OMM-200",
+    "recorded_cms": 53.6385,
+    "size_cms": 53.486,
+    "turned_deg": 0.643215,
+    "gap_km": 1.55774,
+    "blur_cms": 0.811451,
+    "hours_to_next_file": 49.6299
+   },
+   {
+    "name": "OMM-201",
+    "recorded_cms": 78.2578,
+    "size_cms": 78.0094,
+    "turned_deg": 0.763984,
+    "gap_km": 2.93678,
+    "blur_cms": 1.12039,
+    "hours_to_next_file": 76.9703
+   },
+   {
+    "name": "OMM-203",
+    "recorded_cms": 501.345,
+    "size_cms": 501.305,
+    "turned_deg": 0.0782723,
+    "gap_km": 0.69753,
+    "blur_cms": 0.351577,
+    "hours_to_next_file": 38.6017
+   }
+  ]
+ }
+}

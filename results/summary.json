@@ -1,0 +1,300 @@
+{
+ "maintenance_burns": 75,
+ "left_the_orbit": [
+  "OMM-203"
+ ],
+ "first": "2022-12-21T10:06:58Z",
+ "last": "2026-07-12T10:47:12Z",
+ "prediction_1_rule": {
+  "burns": 43,
+  "median_miss_deg": 0.419,
+  "worst_miss_deg": 10.413,
+  "limit_deg": 5.0,
+  "chance_by_luck_at_most": 8.2443e-13,
+  "median_angle_from_symmetry_plane_deg": 12.078,
+  "passed": true
+ },
+ "prediction_2_distance": {
+  "burns": 43,
+  "median_miss_by_look_ahead_deg": [
+   24.303,
+   22.613,
+   7.261,
+   7.526,
+   3.601,
+   1.575,
+   0.419,
+   0.886,
+   1.734,
+   2.833
+  ],
+  "best_look_ahead": 7,
+  "passed": true
+ },
+ "measurement_3_share": {
+  "burns": 74,
+  "total_ms": 20.1167,
+  "hold_ms": 14.1217,
+  "timing_ms": 5.67469,
+  "neither_ms": 0.32025,
+  "share": 0.701988,
+  "range95": [
+   0.620356,
+   0.77735
+  ],
+  "schedule_first": {
+   "timing_alone_ms": 15.0229,
+   "orbit_adds_ms": 4.77355,
+   "share": 0.237292,
+   "range95": [
+    0.17114,
+    0.310938
+   ]
+  }
+ },
+ "share_without_tested_burns": {
+  "burns": 70,
+  "total_ms": 18.9183,
+  "hold_ms": 13.2422,
+  "timing_ms": 5.35585,
+  "neither_ms": 0.32025,
+  "share": 0.699964,
+  "range95": [
+   0.615089,
+   0.777935
+  ],
+  "schedule_first": {
+   "timing_alone_ms": 14.0632,
+   "orbit_adds_ms": 4.53482,
+   "share": 0.239705,
+   "range95": [
+    0.170875,
+    0.31668
+   ]
+  }
+ },
+ "whole_record": {
+  "burns": 75,
+  "years": 3.64531,
+  "ms_per_year": 6.89384,
+  "smallest_cms": 6.219,
+  "largest_cms": 501.345,
+  "mean_cms": 33.5069,
+  "median_cms": 22.189
+ },
+ "published_sizes": [
+  {
+   "name": "TCM-3",
+   "found": true,
+   "time_utc": "2022-09-08T21:45:32Z",
+   "size_cms": 241.728,
+   "planned_cms": 227.1,
+   "rebuilt_cms": 241.7,
+   "closest_to": "rebuilt",
+   "off_by": 0.000115846,
+   "passed": true
+  },
+  {
+   "name": "TCM-4",
+   "found": true,
+   "time_utc": "2022-10-27T16:26:55Z",
+   "size_cms": 422.65,
+   "planned_cms": 419.0,
+   "rebuilt_cms": 437.2,
+   "closest_to": "planned",
+   "off_by": 0.00871122,
+   "passed": true
+  },
+  {
+   "name": "NIM",
+   "found": true,
+   "time_utc": "2022-11-14T00:26:13Z",
+   "size_cms": 1736.72,
+   "planned_cms": 1794.4,
+   "rebuilt_cms": 1807.0,
+   "closest_to": "planned",
+   "off_by": -0.0321433,
+   "passed": false
+  },
+  {
+   "name": "ICM-1",
+   "found": true,
+   "time_utc": "2022-11-16T01:01:30Z",
+   "size_cms": 426.997,
+   "planned_cms": 426.8,
+   "rebuilt_cms": 422.2,
+   "closest_to": "planned",
+   "off_by": 0.000461575,
+   "passed": true
+  },
+  {
+   "name": "ICM-2",
+   "found": true,
+   "time_utc": "2022-11-18T18:21:31Z",
+   "size_cms": 383.809,
+   "planned_cms": 384.3,
+   "rebuilt_cms": 383.8,
+   "closest_to": "rebuilt",
+   "off_by": 2.34497e-05,
+   "passed": true
+  },
+  {
+   "name": "OMM-5",
+   "found": true,
+   "time_utc": "2022-12-21T10:06:58Z",
+   "size_cms": 63.367,
+   "planned_cms": 61.92,
+   "rebuilt_cms": 63.37,
+   "closest_to": "rebuilt",
+   "off_by": -4.7341e-05,
+   "passed": true
+  },
+  {
+   "name": "OMM-10",
+   "found": true,
+   "time_utc": "2023-01-23T01:05:43Z",
+   "size_cms": 31.428,
+   "planned_cms": 31.43,
+   "rebuilt_cms": 32.03,
+   "closest_to": "planned",
+   "off_by": -6.36335e-05,
+   "passed": true
+  },
+  {
+   "name": "OMM-13",
+   "found": true,
+   "time_utc": "2023-02-12T03:25:25Z",
+   "size_cms": 18.681,
+   "planned_cms": 18.7,
+   "rebuilt_cms": 18.52,
+   "closest_to": "planned",
+   "off_by": -0.00101604,
+   "passed": true
+  },
+  {
+   "name": "OMM-22",
+   "found": true,
+   "time_utc": "2023-04-11T21:40:08Z",
+   "size_cms": 6.363,
+   "planned_cms": 6.36,
+   "rebuilt_cms": 7.19,
+   "closest_to": "planned",
+   "off_by": 0.000471698,
+   "passed": true
+  }
+ ],
+ "published_counts": [
+  {
+   "date": "2023-02-15",
+   "published": 3,
+   "found": 3,
+   "passed": true
+  },
+  {
+   "date": "2023-04-17",
+   "published": 6,
+   "found": 7,
+   "passed": true
+  },
+  {
+   "date": "2023-05-18",
+   "published": 7,
+   "found": 9,
+   "passed": false
+  },
+  {
+   "date": "2023-08-09",
+   "published": 11,
+   "found": 13,
+   "passed": false
+  },
+  {
+   "date": "2024-02-21",
+   "published": 21,
+   "found": 23,
+   "passed": false
+  },
+  {
+   "date": "2024-05-29",
+   "published": 25,
+   "found": 31,
+   "passed": false
+  }
+ ],
+ "after_rule_period": {
+  "burns": 27,
+  "distance": {
+   "burns": 27,
+   "median_miss_by_look_ahead_deg": [
+    25.611,
+    18.996,
+    1.008,
+    5.192,
+    5.779,
+    6.032,
+    6.788,
+    6.412,
+    4.761,
+    5.212
+   ],
+   "best_look_ahead": 3,
+   "passed": false
+  },
+  "share": {
+   "burns": 27,
+   "total_ms": 6.79165,
+   "hold_ms": 4.51587,
+   "timing_ms": 1.97158,
+   "neither_ms": 0.30415,
+   "share": 0.664915,
+   "range95": [
+    0.539504,
+    0.787286
+   ],
+   "schedule_first": {
+    "timing_alone_ms": 4.8382,
+    "orbit_adds_ms": 1.64925,
+    "share": 0.242835,
+    "range95": [
+     0.152609,
+     0.345725
+    ]
+   }
+  },
+  "true_anomaly_deg": [
+   187.3,
+   194.1,
+   194.2,
+   193.8,
+   187.8,
+   186.4,
+   191.1,
+   194.5,
+   190.1,
+   190.9,
+   190.5,
+   185.5,
+   196.0,
+   189.1,
+   186.9,
+   190.3,
+   186.9,
+   191.9,
+   187.9,
+   189.1,
+   199.5,
+   188.1,
+   192.2,
+   200.7,
+   201.5,
+   194.4,
+   184.9
+  ]
+ },
+ "first_burns_total_ms": {
+  "until": "2023-04-17",
+  "burns": 7,
+  "total_ms": 1.88029,
+  "published_ms": 1.8
+ }
+}
