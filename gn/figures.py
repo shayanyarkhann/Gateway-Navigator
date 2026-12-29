@@ -8,16 +8,20 @@ import matplotlib.pyplot as plt
 import numpy as np
 from gn import mission as M
 from gn.catalogue import when
-from gn.clock import START,seconds
+from gn.clock import START
 from gn.constants import DAY,MOON_RADIUS
 from gn.sky import Sky
-from gn.targets import LOOK,PUBLISHED_AIM
+from gn.targets import LOOK
 HOLD,TIMING,THIRD,NEITHER='#257de0','#f47230','#00b894','#9c9c9c'
 INK,QUIET,GRID='#191919','#666666','#e6e6e6'
 plt.rcParams|={'font.size':10,'axes.edgecolor':GRID,'axes.labelcolor':QUIET,'xtick.color':QUIET,'ytick.color':QUIET,'axes.spines.top':False,'axes.spines.right':False,
     'axes.grid':True,'grid.color':GRID,'grid.linewidth':0.8,'axes.axisbelow':True,'figure.dpi':160,'savefig.facecolor':'white','font.family':'DejaVu Sans','text.color':INK}
 
 def date(t): return START+timedelta(seconds=float(t))
+
+def day(b):
+    d=datetime.strptime(b['time_utc'][:10],'%Y-%m-%d')
+    return f'{d.day} {d:%b %Y}'
 
 def frame(title,note,size=(9,4.6)):
     f,ax=plt.subplots(figsize=size)
@@ -37,59 +41,86 @@ def calendar(ax):
     ax.xaxis.set_major_formatter(mdates.DateFormatter('%b %Y'))
     ax.xaxis.set_minor_locator(mdates.MonthLocator(bymonth=(4,10)))
 
-def fuel_split(burns,s):
-    f3=s['measurement_3_share']
-    burns=[b for b in burns if b['hold_cms'] is not None]
-    f,ax=frame(f"Keeping a schedule raised CAPSTONE's Δv bill from {f3['hold_ms']:.1f} to {f3['total_ms']:.1f} m/s",
-        f"Each bar is one of {f3['burns']} maintenance burns. Blue is what holding the orbit alone would have cost, {100*f3['share']:.0f}% of the total.",(9.6,4.8))
-    x=[date(when(b)) for b in burns]
-    base=np.zeros(len(burns))
-    for key,colour,name in(('hold_cms',HOLD,'holding the orbit'),('timing_cms',TIMING,'added to arrive on time'),('neither_cms',NEITHER,'neither')):
-        h=np.array([b[key] for b in burns])
-        ax.bar(x,h,width=5.5,bottom=base,color=colour,label=name)
+def fuel_split(burns,w):
+    b3=w['bill']
+    f,ax=frame(f"Keeping a schedule raised CAPSTONE's Δv bill from {b3['hold_ms']:.1f} to {b3['total_ms']:.1f} m/s",
+        f"Each bar is one of {b3['burns']} burns that kept the orbit. Outlines are {len(w['never_flown'])} planned burns that never happened.",(9.6,4.8))
+    stay=[b for b in burns if b['flown_hold_cms'] is not None]
+    base=np.zeros(len(stay))
+    for key,colour,name in(('flown_hold_cms',HOLD,'holding the orbit'),('flown_timing_cms',TIMING,'added to arrive on time'),('flown_neither_cms',NEITHER,'neither')):
+        h=np.array([b[key] for b in stay])
+        ax.bar([date(when(b)) for b in stay],h,width=5.5,bottom=base,color=colour,label=name)
         base+=h
-    for b,q in zip(burns,x):
-        if b['name'] in M.TESTED: ax.annotate(b['name'],(q,b['size_cms']),xytext=(0,4),textcoords='offset points',ha='center',fontsize=8,color=QUIET)
+    lost=[b for b in burns if b['status']=='never flown']
+    ax.bar([date(when(b)) for b in lost],[b['size_cms'] for b in lost],width=5.5,fill=False,edgecolor='#8a8a8a',linewidth=0.9,linestyle=(0,(2,1.5)),label='never happened')
     ax.set_ylabel('size, cm/s')
-    ax.set_ylim(0,1.14*max(base))
+    ax.set_ylim(0,1.18*max(base))
     ax.grid(axis='x',visible=False)
     calendar(ax)
-    ax.legend(frameon=False,ncol=3,loc='upper right',fontsize=9,borderaxespad=0)
+    ax.legend(frameon=False,ncol=4,loc='upper right',fontsize=9,borderaxespad=0,columnspacing=1.4)
     keep(f,'fuel_split')
 
-def look_ahead(s):
-    d=s['prediction_2_distance']
-    m=d['median_miss_by_look_ahead_deg']
-    f,ax=frame('The burns show how far ahead the operators were aiming',f"Median angle between {d['burns']} burns and the plane each look-ahead predicts. These burns played no part in building the method.")
+def look_ahead(s,w):
+    """Which closest approach were the burns aimed at? One line for the years before July 2025, one for the half year after."""
+    first,second=s['prediction_2_distance'],next((q for q in w['aim_by_period'] if q['period'].startswith('July')),None)
+    f,ax=frame('The burns reveal how far ahead the operators were aiming','Median angle between the burns and the plane that each look-ahead predicts. Lower fits better.',(9,4.8))
     k=np.arange(1,LOOK+1)
     ax.axhline(30,color=QUIET,linewidth=1,linestyle=(0,(4,4)))
-    ax.text(LOOK+0.35,31.5,'random directions: 30°',ha='right',va='bottom',fontsize=9,color=QUIET)
-    ax.plot(k,m,color='#c9c9c9',linewidth=2,zorder=2)
-    colours=[HOLD if q==PUBLISHED_AIM else NEITHER for q in k]
-    ax.scatter(k,m,s=[110 if q==PUBLISHED_AIM else 55 for q in k],c=colours,zorder=3,edgecolor='white',linewidth=1.5)
-    for q,v in zip(k,m): ax.annotate(f'{v:.1f}°',(q,v),xytext=(10,8),textcoords='offset points',ha='center',fontsize=9,fontweight='bold' if q==PUBLISHED_AIM else None)
-    ax.annotate("the operators' published rule",(PUBLISHED_AIM,m[PUBLISHED_AIM-1]),xytext=(0,-20),textcoords='offset points',ha='center',fontsize=9,color=INK)
-    ax.set(xlim=(0.6,LOOK+0.4),ylim=(-6,max(48,max(m)*1.15)),xticks=k,yticks=[0,10,20,30,40],xlabel='closest approach the burn is assumed to aim at, counted from the burn',ylabel='degrees')
-    ax.set_yticklabels([f'{q}°' for q in(0,10,20,30,40)])
+    ax.text(LOOK+0.35,31,'random directions: 30°',ha='right',va='bottom',fontsize=9,color=QUIET)
+    for d,colour,name in((first,HOLD,'to June 2025'),(second,TIMING,'July to December 2025')):
+        if d is None: continue
+        m=d['median_miss_by_look_ahead_deg']
+        best=int(np.argmin(m))
+        ax.plot(k,m,color=colour,linewidth=2,label=f"{name}, {d['burns']} burns",zorder=2)
+        ax.scatter(k,m,s=[120 if q==best else 38 for q in range(LOOK)],color=colour,zorder=3,edgecolor='white',linewidth=1.5)
+        ax.annotate(f'{m[best]:.1f}° at number {best+1},\n{best+0.5} orbits ahead',(best+1,m[best]),xytext=(0,-18),textcoords='offset points',ha='center',va='top',fontsize=9)
+    ax.set(xlim=(0.6,LOOK+0.4),ylim=(-15,70),xticks=k,yticks=[0,20,40,60],xlabel='closest approach the burn is assumed to aim at, counted from the burn',ylabel='degrees')
+    ax.set_yticklabels([f'{q}°' for q in(0,20,40,60)])
+    ax.legend(frameon=False,loc='upper right',fontsize=9)
     f.subplots_adjust(bottom=0.14)
     keep(f,'look_ahead')
 
-def counts(burns,s):
-    f,ax=frame("The number of burns found matches the operators' own running counts",'Line: burns in this catalogue. Rings: counts the operators announced, on the dates they announced them.')
-    x=[date(when(b)) for b in burns]
-    ax.step([date(M.SETTLED),*x,date(seconds(M.LAST_DAY))],[*range(len(x)+1),len(x)],where='post',color=HOLD,linewidth=2)
-    for c in s['published_counts']:
-        q=datetime.strptime(c['date'],'%Y-%m-%d')
-        ax.scatter([q],[c['published']],s=80,facecolor='white',edgecolor=TIMING,linewidth=2,zorder=3)
-        ax.annotate(str(c['published']),(q,c['published']),xytext=(-9,5),textcoords='offset points',ha='right',fontsize=9)
+def counts(burns,w):
+    c=w['published_counts']
+    f,ax=frame(f"Without the burns that never happened, {sum(q['exact'] for q in c)} of {len(c)} counts match exactly",'Lines: maintenance burns in this catalogue. Rings: how many the operators said they had done, on the day they said it.')
+    until=datetime(2024,7,15)
+    for q,colour,width,name in((burns,'#bdbdbd',1.6,'every burn in the record'),([b for b in burns if b['status']!='never flown'],HOLD,2.2,'burns that were flown')):
+        x=[date(when(b)) for b in q if date(when(b))<until]
+        ax.step([date(M.SETTLED),*x,until],[*range(len(x)+1),len(x)],where='post',color=colour,linewidth=width,label=name)
+    ax.scatter([datetime.strptime(q['date'],'%Y-%m-%d') for q in c],[q['published'] for q in c],s=85,facecolor='white',edgecolor=TIMING,linewidth=2,zorder=3,label="operators' count")
+    for q in c: ax.annotate(str(q['published']),(datetime.strptime(q['date'],'%Y-%m-%d'),q['published']),xytext=(10,-11),textcoords='offset points',ha='left',fontsize=9.5)
     ax.set_ylabel('maintenance burns so far')
-    ax.set_ylim(0,None)
+    ax.set(ylim=(0,None),xlim=(date(M.SETTLED),until))
     calendar(ax)
+    ax.legend(frameon=False,loc='upper left',fontsize=9)
     keep(f,'burn_counts')
 
-def published(s):
-    q=[r for r in s['published_sizes'] if r['found']]
-    f,ax=frame("Recovered burn sizes against the operators' own numbers",'Zero is the size recovered from the public trajectory. The dots show where the published values fall.',(9,4.8))
+def never_flown(burns,w):
+    """Both versions of the path, with and without each burn, against the place where the next navigation file really starts."""
+    lost,short=([b for b in burns if b['status']==q] for q in('never flown','cut short'))
+    fine=[b for b in burns if b['status']=='flown' and b.get('miss_with_burn_km') is not None and b['next_file_after_h']<100]
+    f,ax=frame(f"{('Zero One Two Three Four Five Six Seven Eight Nine Ten'.split()+['Many'])[min(len(lost),11)]} burns in the public record never happened",'How far each version of the path ends up from the place where the next navigation file starts. The closer one is right.',(9,5.4))
+    rows=[(b['name'],day(b),b['miss_without_burn_km'],b['miss_with_burn_km']) for b in lost]
+    rows+=[(b['name'],'cut short',b['miss_without_burn_km'],b['miss_with_burn_km']) for b in short]
+    rows.append((f'{len(fine)} flown burns','median',float(np.median([b['miss_without_burn_km'] for b in fine])),float(np.median([b['miss_with_burn_km'] for b in fine]))))
+    y=np.array([len(rows)-i-(0.6 if i>=len(lost) else 0)-(0.6 if i>=len(lost)+len(short) else 0) for i in range(len(rows))])
+    without,with_it=(np.array([r[k] for r in rows]) for k in(2,3))
+    ax.hlines(y,np.minimum(without,with_it),np.maximum(without,with_it),color='#d0d0d0',linewidth=2,zorder=1)
+    ax.scatter(without,y,s=75,color=HOLD,zorder=3,edgecolor='white',linewidth=1.5,label='path without the burn')
+    ax.scatter(with_it,y,s=70,color=TIMING,marker='D',zorder=3,edgecolor='white',linewidth=1.5,label='path with the burn, as recorded')
+    ax.set_xscale('log')
+    ax.set_xticks([1,10,100],['1 km','10 km','100 km'])
+    ax.set_yticks(y,[f'{a}   {b}' for a,b,_,_ in rows])
+    ax.tick_params(axis='y',length=0,labelcolor=INK)
+    ax.grid(axis='y',visible=False)
+    f.subplots_adjust(left=0.235,top=0.79,bottom=0.08)
+    ax.legend(frameon=False,ncol=2,loc='lower left',bbox_to_anchor=(0,1.0),fontsize=9,borderaxespad=0)
+    keep(f,'never_flown')
+
+def published(s,w):
+    q=[r for r in w['published_sizes_extra']+s['published_sizes'] if r['found']]
+    q.sort(key=lambda r: r['time_utc'])
+    f,ax=frame(f"{sum(abs(r['off_by'])<0.01 for r in q)} of {len(q)} recovered sizes are within 1% of a value the operators printed",'Zero is the size recovered from the public trajectory. The marks show where the published values fall.',(9,5.4))
     y=np.arange(len(q))[::-1]
     ax.axvline(0,color=INK,linewidth=1)
     for key,colour,name,mark in(('planned_cms',HOLD,'planned by the operators','o'),('rebuilt_cms',TIMING,'reconstructed by the operators','D')):
@@ -109,7 +140,7 @@ def detection(t,y,events,push):
     marked=np.zeros(len(speed),bool)
     for e in events: marked[e.before:e.after]=True
     ax.scatter([date(q) for q in t[:-1][~marked]],np.maximum(speed[~marked],1e-4),s=1,color='#cfcfcf',rasterized=True,linewidth=0,label='quiet hours')
-    groups=((('maintenance','insertion','transfer'),HOLD,'burns',34),(('small',),TIMING,'small events',14),(('join','unclear'),THIRD,'navigation files joined',14))
+    groups=((('maintenance','insertion','transfer'),HOLD,'burns in the record',34),(('small',),TIMING,'small events',14),(('join','unclear'),THIRD,'navigation files joined',14))
     for kinds,colour,name,size in groups:
         e=[q for q in events if q.kind in kinds]
         ax.scatter([date(q.t) for q in e],[max(q.size,1e-4) for q in e],s=size,color=colour,label=f'{name} ({len(e)})',zorder=3,edgecolor='white',linewidth=0.5)
@@ -128,7 +159,7 @@ def orbit(t,y,burns):
     f,ax=plt.subplots(figsize=(5.4,7.2))
     f.subplots_adjust(top=0.86,left=0.16,right=0.96,bottom=0.09)
     f.text(0.03,0.965,'Where on the orbit the burns happen',fontsize=13,fontweight='bold',va='top')
-    f.text(0.03,0.925,'Side view that turns with the Moon. The Earth is far to the left.',fontsize=9.5,color=QUIET,va='top')
+    f.text(0.03,0.925,'Side view that turns with the Moon. Bigger dots are bigger burns.',fontsize=9.5,color=QUIET,va='top')
     late=np.flatnonzero(t>M.SETTLED)
     turn=lambda i: np.array([sky.rotating(t[q])[0]@y[q,:3] for q in i])/1e3
     p=turn(late[::3])
@@ -136,7 +167,7 @@ def orbit(t,y,burns):
     for b in burns:
         i=int(np.argmin(abs(t-when(b))))
         q=turn([i])[0]
-        ax.scatter(q[0],q[2],s=6+2.2*b['size_cms'],color=HOLD,alpha=0.75,edgecolor='white',linewidth=0.6,zorder=3)
+        ax.scatter(q[0],q[2],s=6+2.2*b['flown_cms'],color=HOLD,alpha=0.75,edgecolor='white',linewidth=0.6,zorder=3)
     ax.add_patch(plt.Circle((0,0),MOON_RADIUS/1e3,color='#8a8a8a',zorder=2))
     ax.annotate('Moon',(1.7,0.6),xytext=(9,2),textcoords='data',fontsize=9,color=QUIET)
     ax.set_aspect('equal')
@@ -144,11 +175,13 @@ def orbit(t,y,burns):
     keep(f,'orbit')
 
 def draw_all(t,y,rows,events,push):
-    s=json.loads((M.RESULTS/'summary.json').read_text())
+    s,w=(json.loads((M.RESULTS/f'{n}.json').read_text()) for n in('summary','flight_record'))
     burns=[r for r in rows if r['kind']=='maintenance']
-    fuel_split(burns,s)
-    look_ahead(s)
-    counts(burns,s)
-    published(s)
+    stay=[b for b in burns if b['flown_hold_cms'] is not None]
+    fuel_split(burns,w)
+    look_ahead(s,w)
+    counts(burns,w)
+    never_flown(burns,w)
+    published(s,w)
     detection(t,y,events,push)
-    orbit(t,y,burns)
+    orbit(t,y,stay)

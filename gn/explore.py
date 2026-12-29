@@ -2,9 +2,8 @@
 import numpy as np
 from gn import mission as M
 from gn.catalogue import when
-from gn.constants import CM_S,DAY,HOUR
-from gn.events import natural_rate
-from gn.paths import fly
+from gn.constants import DAY
+from gn.flown import look_back
 from gn.results import col
 MOVED=8.0 # degrees. A group of burns this far from the usual place on the orbit counts as a change of plan.
 GROUP=5 # burns in a row needed before we call it a change
@@ -42,25 +41,9 @@ def plan_changes(rows):
     return {'usual_position_deg':usual,'later_burns':len(late),'groups':top}
 
 def next_file(e,events,t,y,push,sky):
-    """What the next navigation file says a burn did. If the record only holds the plan, the file after it was made with tracking from after the burn, so it knows better.
-    Fly back from the start of that file to the burn, undoing any small events on the way, and compare with the path before the burn."""
-    small=[]
-    for q in sorted((q for q in events if q.t>e.t),key=lambda q: q.t):
-        if q.kind=='join': break
-        if q.kind!='small': return None # another burn, or something unclear, comes first
-        small.append(q)
-    else: return None
-    k=float(np.median(push[max(0,e.before-24):q.after+24]))
-    now,s=t[q.after],y[q.after]
-    for p in reversed(small):
-        s=fly(now,s,p.t,k,sky)
-        s[3:]-=p.dv
-        now=p.t
-    s,a=fly(now,s,e.t,k,sky),fly(t[e.before],y[e.before],e.t,k,sky)
-    dv,gap=s[3:]-a[3:],float(np.linalg.norm(s[:3]-a[:3]))
-    return {'size_cms':float(np.linalg.norm(dv)*CM_S),'turned_deg':float(np.degrees(np.arccos(np.clip(dv@e.dv/np.linalg.norm(dv)/np.linalg.norm(e.dv),-1,1)))),'gap_km':gap,
-        # The two files put the spacecraft in slightly different places at the burn. A gap that size usually comes with this much error in speed.
-        'blur_cms':float(natural_rate(np.linalg.norm(a[:3]))*gap*CM_S),'hours_to_next_file':float((q.t-e.t)/HOUR)}
+    """What the next navigation file says a burn did. See flown.look_back, which grew out of this."""
+    v=look_back(e,events,t,y,push,sky)
+    return {k:q for k,q in v.items() if k!='dv'} if v else None
 
 def later_view(events,t,y,push,sky):
     """next_file for every maintenance burn, and a comparison with what the operators say about their engine."""

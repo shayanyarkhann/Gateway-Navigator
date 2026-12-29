@@ -1,0 +1,57 @@
+[
+ {
+  "counting": "every burn in the record",
+  "burns": 77,
+  "total_ms": 20.5651,
+  "hold_ms": 14.5081,
+  "share": 0.705472,
+  "range95": [
+   0.624523,
+   0.778403
+  ]
+ },
+ {
+  "counting": "flown burns, sizes as recorded",
+  "burns": 69,
+  "total_ms": 18.6998,
+  "hold_ms": 13.5617,
+  "share": 0.725231,
+  "range95": [
+   0.6422,
+   0.8016
+  ]
+ },
+ {
+  "counting": "flown burns, best sizes",
+  "burns": 69,
+  "total_ms": 17.7509,
+  "hold_ms": 12.8102,
+  "share": 0.721667,
+  "range95": [
+   0.640629,
+   0.794473
+  ]
+ },
+ {
+  "counting": "flown burns, best sizes, each judged at the look-ahead it fits",
+  "burns": 69,
+  "total_ms": 17.7509,
+  "hold_ms": 12.7931,
+  "share": 0.720706,
+  "range95": [
+   0.638779,
+   0.794783
+  ]
+ },
+ {
+  "counting": "flown burns that fit the 3rd or the 7th closest approach",
+  "burns": 52,
+  "total_ms": 14.0454,
+  "hold_ms": 10.0871,
+  "share": 0.718178,
+  "range95": [
+   0.618721,
+   0.811379
+  ]
+ }
+]

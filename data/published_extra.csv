@@ -1,0 +1,6 @@
+# Three more burn sizes printed by the operators, in m/s, from Table 2 of the same SmallSat 2024 paper as published_burns.csv.
+# They were added after the record was opened, so they aren't part of the nine that the protocol froze.
+name,near,planned,rebuilt
+TCM-1a,2022-07-07,20.002,19.81
+TCM-1c,2022-07-12,1.631,1.618
+TCM-2,2022-07-26,40.116,39.97

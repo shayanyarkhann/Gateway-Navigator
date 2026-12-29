@@ -31,20 +31,23 @@ def test_raw_text_to_pictures(flight,tmp_path,monkeypatch):
     s.save('hourly_b','made up',as_reply(t[400:],y[400:]))
     t2,y2=H.Store(tmp_path/'raw').states()
     assert np.array_equal(t,t2) and np.allclose(y,y2,rtol=1e-14)
-    rows,events,push=C.build(t2,y2,log=lambda *_: None)
+    rows,events,push,detail=C.build(t2,y2,log=lambda *_: None)
     assert [e.kind for e in events]==['maintenance','small','join','maintenance','maintenance','join'] or sorted(e.kind for e in events)==['join','join','maintenance','maintenance','maintenance','small']
     for r,(tb,dv) in zip(rows,[q for q in planted if np.linalg.norm(q[1])*CM_S>4]):
         got=np.array([r['dvx_cms'],r['dvy_cms'],r['dvz_cms']])
         assert abs(C.when(r)-tb)<5 and np.linalg.norm(got-dv*CM_S)<0.02
         assert r['hold_cms']+r['timing_cms']+r['neither_cms']==pytest.approx(r['size_cms'])
         assert r['size_spread_cms']<0.05
-    C.write(tmp_path/'burns.csv',rows)
+    assert all(r['status']=='flown' for r in rows) and all(R.other_ways(rows,detail)[0]['share']==pytest.approx(q['share'],abs=0.02) for q in R.other_ways(rows,detail)[:3])
+    C.write(tmp_path/'burns.csv',rows,C.FIRST,C.LAST)
     monkeypatch.setattr(M,'RESULTS',tmp_path)
     monkeypatch.setattr(M,'FIGURES',tmp_path/'figures')
-    R.save(tmp_path/'summary.json',R.summarise(C.read(tmp_path/'burns.csv')))
+    table=C.read(tmp_path/'burns.csv')
+    R.save(tmp_path/'summary.json',R.summarise(table))
+    R.save(tmp_path/'flight_record.json',R.flight_record(table,[]))
     assert json.loads((tmp_path/'summary.json').read_text())['maintenance_burns']==3
-    F.draw_all(t2,y2,rows,events,push)
-    assert len(list((tmp_path/'figures').glob('*.png')))==6
+    F.draw_all(t2,y2,table,events,push)
+    assert len(list((tmp_path/'figures').glob('*.png')))==7
 
 def test_sunlight_strength_is_recovered(flight):
     t,y,_=flight

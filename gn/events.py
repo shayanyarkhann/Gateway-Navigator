@@ -20,6 +20,7 @@ class Event:
     miss:float=0.0 # metres between the two paths at that moment
     jump:np.ndarray=field(default_factory=lambda: np.zeros(3)) # km, position jump at that moment
     kind:str='' # burn, join or unclear
+    found_by:str='rule'
     @property
     def size(self): return float(np.linalg.norm(self.dv)*CM_S)
 

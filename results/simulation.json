@@ -1,0 +1,21 @@
+{
+ "five_cm_s_or_more": {
+  "planted": 124,
+  "found": 121,
+  "worst_size_error": 0.0051472,
+  "worst_minutes_off": 0.141721,
+  "worst_direction_off_deg": 0.325114
+ },
+ "one_to_five_cm_s": {
+  "planted": 76,
+  "found": 72,
+  "worst_size_error": 0.0222683,
+  "worst_minutes_off": 0.659055,
+  "worst_direction_off_deg": 1.3904
+ },
+ "false_burns_in_planted_flights": 0,
+ "quiet_days": 100,
+ "events_in_quiet_days": 0,
+ "false_burns_above_2_cm_s": 0,
+ "passed": true
+}

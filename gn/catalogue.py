@@ -1,12 +1,19 @@
 """From raw states to the burn catalogue."""
 import csv
+from dataclasses import dataclass
 import numpy as np
-from gn import mission as M,targets as T
+from gn import flown as W,mission as M,targets as T
 from gn.clock import seconds_utc,utc
 from gn.constants import CM_S,DAY,HOUR
 from gn.events import find,meet
 from gn.paths import fly
 from gn.sky import Sky
+
+@dataclass
+class Detail:
+    """Things the tables don't hold, but some checks need."""
+    aims:dict # burn name to Aims
+    dv:dict # burn name to (velocity change as recorded, as flown), km/s
 
 def name_events(events):
     """Say what each event was. Size and date decide, and the limits were fixed before the full record was opened."""
@@ -16,12 +23,14 @@ def name_events(events):
         elif e.t<M.SETTLED: e.kind='insertion' if e.size>=100 else 'small'
         else: e.kind='maintenance' if e.size>=M.SMALLEST else 'small'
 
-def refits(e,t,y,push,sky):
-    """Fit the same burn again from samples further and further away. The spread shows how much the answer depends on that choice."""
+def refits(e,events,t,y,push,sky):
+    """Fit the same burn again from samples further and further away, without reaching into the next event. The spread shows how much the answer depends on that choice."""
+    first=max((q.after for q in events if q.t<e.t),default=0)
+    last=min((q.before for q in events if q.t>e.t),default=len(t)-1)
     out=[]
     for k in(0,2,5,9):
         i,j=e.before-k,e.after+k
-        if i<0 or j>=len(t): break
+        if k and (i<first or j>last): break
         out.append(meet(t[i],y[i],t[j],y[j],push,sky)[1])
     return np.array(out)
 
@@ -35,6 +44,7 @@ def build(t,y,log=print):
     sky=Sky(t[0],t[-1]+75*DAY)
     events,push=find(t,y,sky)
     name_events(events)
+    W.second_look(events)
     log(f'  {len(events)} events: '+', '.join(f'{k} {sum(e.kind==k for e in events)}' for k in sorted({e.kind for e in events})))
     big=[e for e in events if e.kind in('transfer','insertion','maintenance')]
     keep=[e for e in big if e.kind=='maintenance']
@@ -43,12 +53,16 @@ def build(t,y,log=print):
     log(f'  following {len(keep)} maintenance burns through their next {T.LOOK} closest approaches')
     aims=T.look_ahead([e.t for e in keep],start,near,sky) if keep else []
     rows,extra=[],{id(e):(k,s,a) for e,k,s,a in zip(keep,near,start,aims)}
+    names,flown,aims_by_name={},{},{}
     for e in big:
         k=float(np.median(push[max(0,e.before-24):e.after+24]))
-        again=refits(e,t,y,k,sky)
+        again=refits(e,events,t,y,k,sky)
         sizes=np.linalg.norm(again,axis=1)*CM_S
         before,after=nearest_join(e,events)
-        row={'name':f'OMM-{M.orbit_number(e.t)}' if e.kind=='maintenance' else '','kind':e.kind,'time_utc':utc(e.t),
+        name=f'OMM-{M.orbit_number(e.t)}' if e.kind=='maintenance' else M.NAMES.get(utc(e.t)[:10],'')
+        names[name]=names.get(name,0)+1
+        if name and names[name]>1: name+=' bcd'[names[name]-1] # a second burn on the same lap
+        row={'name':name,'kind':e.kind,'time_utc':utc(e.t),
             'dvx_cms':e.dv[0]*CM_S,'dvy_cms':e.dv[1]*CM_S,'dvz_cms':e.dv[2]*CM_S,'size_cms':e.size,
             'size_spread_cms':float(np.ptp(sizes)/2),'direction_spread_deg':max(T.degrees_between(q,e.dv) for q in again),'paths_miss_m':e.miss,
             'join_before_h':before,'join_after_h':after}
@@ -63,14 +77,21 @@ def build(t,y,log=print):
                 row|={'hold_cms':cut['hold'],'timing_cms':cut['timing'],'neither_cms':cut['neither'],'timing_alone_cms':cut['timing_alone'],
                     'stability_angle_deg':T.degrees_between(e.dv,a.speed_push[T.PUBLISHED_AIM-1]),'arrival_shift_min':cut['shift_min'],'speed_change_ms':cut['speed_change_ms']}
                 row|={f'miss_{i+1}_deg':float(m) if np.isfinite(m) else None for i,m in enumerate(T.misses(e.dv,a))}
+        flown[id(e)]=W.add_columns(row,e,extra[id(e)][2] if id(e) in extra else None,events,t,y,push,sky)
+        if id(e) in extra: aims_by_name[name]=extra[id(e)][2]
+        row['note']=M.NOTES.get(name,'')
         rows.append(row)
-    return rows,events,push
+    return rows,events,push,Detail(aims_by_name,{r['name']:(e.dv,flown[id(e)]) for r,e in zip(rows,big) if r['name']})
 
-DIGITS={'size_spread_cms':4,'direction_spread_deg':4,'paths_miss_m':2,'join_before_h':1,'join_after_h':1,'hours_to_perilune':2,'true_anomaly_deg':1,'arrival_shift_min':1,'speed_change_ms':1}
+DIGITS={'size_spread_cms':4,'direction_spread_deg':4,'paths_miss_m':2,'join_before_h':1,'join_after_h':1,'hours_to_perilune':2,'true_anomaly_deg':1,'arrival_shift_min':1,'speed_change_ms':1,'next_file_turn_deg':1,'next_file_after_h':1}
 
-def write(path,rows):
+FIRST=('name','kind','status','time_utc','size_cms','flown_cms','flown_from','dvx_cms','dvy_cms','dvz_cms','flown_dvx_cms','flown_dvy_cms','flown_dvz_cms') # the columns most people want
+LAST=('found_by','note')
+
+def write(path,rows,first=(),last=()):
     path.parent.mkdir(parents=True,exist_ok=True)
     names=list(dict.fromkeys(k for r in rows for k in r))
+    names=[*first,*(k for k in names if k not in first+last),*last]
     def show(k,v): return '' if v is None else v if isinstance(v,str) else f'{v:.{DIGITS.get(k,3)}f}' if isinstance(v,float) else v
     with open(path,'w',newline='') as f:
         w=csv.writer(f,lineterminator='\n')

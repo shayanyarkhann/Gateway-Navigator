@@ -1,0 +1,37 @@
+{
+ "limit": 0.05,
+ "worst": 0.00674906,
+ "passed": true,
+ "burns": [
+  {
+   "name": "OMM-146",
+   "size_cms": 79.163,
+   "hold_estimated_cms": 37.817,
+   "hold_flown_cms": 38.074
+  },
+  {
+   "name": "OMM-52",
+   "size_cms": 78.836,
+   "hold_estimated_cms": 60.609,
+   "hold_flown_cms": 60.5119
+  },
+  {
+   "name": "OMM-201",
+   "size_cms": 78.258,
+   "hold_estimated_cms": 74.325,
+   "hold_flown_cms": 74.297
+  },
+  {
+   "name": "OMM-81",
+   "size_cms": 74.125,
+   "hold_estimated_cms": 23.664,
+   "hold_flown_cms": 23.8144
+  },
+  {
+   "name": "OMM-5",
+   "size_cms": 63.367,
+   "hold_estimated_cms": 49.747,
+   "hold_flown_cms": 49.7085
+  }
+ ]
+}
