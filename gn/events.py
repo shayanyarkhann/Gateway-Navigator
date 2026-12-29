@@ -21,6 +21,7 @@ class Event:
     jump:np.ndarray=field(default_factory=lambda: np.zeros(3)) # km, position jump at that moment
     kind:str='' # burn, join or unclear
     found_by:str='rule'
+    state:np.ndarray|None=None # position and speed right after it, for burns that the record itself doesn't show
     @property
     def size(self): return float(np.linalg.norm(self.dv)*CM_S)
 

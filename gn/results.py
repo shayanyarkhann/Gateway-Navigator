@@ -83,7 +83,7 @@ def aim_by_period(rows):
     """How far ahead were the operators aiming? For each period, the median miss for every look-ahead, and how many burns fit the 3rd or the 7th closest approach."""
     out=[]
     for name,a,b in PERIODS:
-        q=[r for r in rows if seconds_utc(a)<=when(r)<seconds_utc(b) and r['miss_7_deg'] is not None]
+        q=[r for r in rows if seconds_utc(a)<=when(r)<seconds_utc(b) and r['miss_7_deg'] is not None and r['in_record']=='yes']
         if not q: continue
         near,far=(col(q,f'miss_{k}_deg')<FITS for k in(3,7))
         med=[float(np.nanmedian(col(q,f'miss_{k}_deg'))) for k in range(1,LOOK+1)]
@@ -93,7 +93,7 @@ def aim_by_period(rows):
 
 def other_ways(rows,detail):
     """The same bill, added up with other choices. If the answer jumped around, it wouldn't be worth much."""
-    can=[r for r in rows if r['kind']=='maintenance' and r['hold_cms'] is not None]
+    can=[r for r in rows if r['kind']=='maintenance' and r['miss_7_deg'] is not None]
     real=[r for r in can if r['status']!='never flown']
     aim=lambda r: 3 if r['miss_3_deg']<FITS<5<r['miss_7_deg'] else PUBLISHED_AIM
     def bill(what,q,flown,look):
@@ -103,7 +103,7 @@ def other_ways(rows,detail):
         return {'counting':what,'burns':len(q),'total_ms':float(size.sum()/100),'hold_ms':float(hold.sum()/100),'share':S.share(hold,size),'range95':list(S.share_range(hold,size))}
     usual=lambda r: PUBLISHED_AIM
     steady=[r for r in real if min(r['miss_3_deg'],r['miss_7_deg'])<FITS]
-    return [bill('every burn in the record',can,0,usual),bill('flown burns, sizes as recorded',real,0,usual),bill('flown burns, best sizes',real,1,usual),bill('flown burns, best sizes, each judged at the look-ahead it fits',real,1,aim),
+    return [bill('every burn in the record',[r for r in can if r['in_record']=='yes'],0,usual),bill('flown burns, sizes as recorded',real,0,usual),bill('flown burns, best sizes',real,1,usual),bill('flown burns, best sizes, each judged at the look-ahead it fits',real,1,aim),
         *([bill('flown burns that fit the 3rd or the 7th closest approach',steady,1,aim)] if steady else [])]
 
 def engine(rows):
@@ -125,8 +125,8 @@ def flight_record(rows,laps):
         q=[r for r in stay if a<=when(r)<b]
         years.append({'mission_year':k+1,'burns':len(q),'flown_ms':float(col(q,'flown_cms').sum()/100)})
     grew=[p['grew'] for p in laps if p['grew']]
-    return {'burns_in_the_record':len(every),'never_flown':[r['name'] for r in every if r['status']=='never flown'],'never_flown_in_transfer':[r['name'] for r in rows if r['kind']=='transfer' and r['status']=='never flown'],
-        'cut_short':[r['name'] for r in every if r['status']=='cut short'],'second_look':[r['name'] for r in every if r['found_by']=='second look'],'left_the_orbit':[r['name'] for r in every if r['hold_cms'] is None],
+    return {'burns_in_the_record':sum(r['in_record']=='yes' for r in every),'left_out_of_the_record':[r['name'] for r in every if r['in_record']=='no'],'never_flown':[r['name'] for r in every if r['status']=='never flown'],'never_flown_in_transfer':[r['name'] for r in rows if r['kind']=='transfer' and r['status']=='never flown'],
+        'cut_short':[r['name'] for r in every if r['status']=='cut short'],'second_look':[r['name'] for r in every if r['found_by']=='second look'],'left_the_orbit':[r['name'] for r in real if r['flown_hold_cms'] is None],
         'flown':len(real),'bill':fuel(stay,flown=True),'flown_cms':{'smallest':float(col(stay,'flown_cms').min()),'median':float(np.median(col(stay,'flown_cms'))),'mean':float(col(stay,'flown_cms').mean()),'largest':float(col(stay,'flown_cms').max())},
         'position_on_orbit_deg':{'median':float(np.median(col(stay,'true_anomaly_deg'))),'middle_90_percent':[float(q) for q in np.percentile(col(stay,'true_anomaly_deg'),[5,95])]},
         'published_counts':count,'published_sizes_extra':compare_sizes(rows,table='published_extra.csv'),'aim_by_period':aim_by_period(every),'by_mission_year':years,'engine':engine(rows),

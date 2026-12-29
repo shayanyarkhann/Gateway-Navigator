@@ -1,6 +1,6 @@
 # Validation
 
-What has been checked, how it came out, and how to run each check yourself. Checks that need the full record are listed at the end as open.
+What has been checked, how it came out, and how to run each check yourself.
 
 ## 1. Real burns with published sizes
 
@@ -34,7 +34,9 @@ All seven misses have one cause: the burn fell in the same hour as the join. Of 
 
 The simulated flights use the same gravity model as the finder, so they test the finding and measuring, not the model. Sections 1 and 3 test the model.
 
-*Run it:* a version with 30 flights is in `tests/test_events.py`. `python -m gn simulate` runs the full version, starting from states all over the record.
+This run started from the four stretches used to build the method. Section 8 has the same check over the whole record.
+
+*Run it:* a version with 30 flights is in `tests/test_events.py`.
 
 ## 3. The gravity model and the integrators
 
@@ -82,14 +84,41 @@ The whole download runs in the tests against a stand-in for JPL: every block, th
 
 Every push runs the whole test suite on Ubuntu with Python 3.11 and 3.13, and on Windows with Python 3.13. The [Actions page](https://github.com/shayanyarkhann/Gateway-Navigator/actions/workflows/tests.yml) shows each run.
 
-## Still open
+## 8. The full record
 
-These need the full record, which hasn't been downloaded yet:
+What the protocol promised to check, on all 35,305 hours. The [report](REPORT.md#4-what-was-fixed-in-advance-and-how-it-came-out) discusses the three failures.
 
-- [ ] All nine published burn sizes within 3%
-- [ ] All six published burn counts within one burn
-- [ ] Prediction 1, the rule, and prediction 2, the distance
-- [ ] A burn within 12 hours of 10 March 2026, 02:00 UTC
-- [ ] Planted burns starting from states all over the record
-- [ ] The flown check for the five largest burns
-- [ ] A rebuild from a fresh clone that gives identical files
+| Check | Result | |
+| --- | --- | --- |
+| Prediction 1, the rule | 0.42° over 43 unseen burns, limit 5° | Passed |
+| Prediction 2, the distance | The 7th closest approach fits best | Passed |
+| Nine published sizes within 3% | Eight | Failed |
+| Six published counts within one burn | Two | Failed |
+| 200 planted burns, starting from states all over the record | 121 of 124 large ones found, sizes within 0.5%. All 100 quiet days stayed quiet | Passed |
+| The split, by flying the five largest burns | Within 0.7%, limit 5% | Passed |
+| Burn 184 within 12 hours | 23 hours early | Failed |
+| Next file against three known reconstructions | 31.95 against 32.03, 17.70 against 18.52 and 7.25 against 7.19 cm/s | Passed |
+
+*Run it:* `python -m gn check`, `python -m gn simulate`, `python -m gn alone`, `python -m gn explore`
+
+## 9. Planned or flown?
+
+This layer was added after the record was opened, so it needs its own checks:
+
+| Check | Result |
+| --- | --- |
+| Simulated records with a cancelled, a halved and a normal burn | All three told apart |
+| A simulated burn that the record leaves out | Found within 10 minutes and 0.05 cm/s |
+| Two cancelled burns and a flown one, with separate code and simple gravity | Same verdict each time |
+| Burns that the operators call truncated | The same two, OMM-81 and OMM-82, come out as cut short |
+| The operators' six counts | Five match exactly. The sixth is off by two |
+| A transfer burn that NASA's blog says was stood down | Comes out as never flown |
+| 25 maneuvers and "over 98 m/s" by November 2023 | 25 burns and 98.5 m/s |
+
+*Run it:* `pytest tests/test_flown.py tests/test_results.py`
+
+One check is weaker than the rest. The operators say that OMM-22 went more than 30° off its planned direction. The next file gives 13°, but with a blur of about 11°, because it starts 16 days later.
+
+## 10. The same answer twice
+
+`tests/test_results.py` recalculates the published results from the catalogue and compares the numbers quoted in the front page and the report. On GitHub, a separate run rebuilds everything from the raw record and fails if a single published number changes.

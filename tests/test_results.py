@@ -19,7 +19,7 @@ def test_every_row_makes_sense():
     t=[C.when(r) for r in ROWS]
     assert t==sorted(t)
     for r in ROWS:
-        assert r['size_cms']==pytest.approx(np.linalg.norm([r[f'dv{q}_cms'] for q in 'xyz']),abs=0.002)
+        if r['in_record']=='yes': assert r['size_cms']==pytest.approx(np.linalg.norm([r[f'dv{q}_cms'] for q in 'xyz']),abs=0.002)
         assert r['flown_cms']==pytest.approx(np.linalg.norm([r[f'flown_dv{q}_cms'] for q in 'xyz']),abs=0.002)
         assert (r['flown_cms']==0)==(r['status']=='never flown')
         if r['hold_cms'] is not None: assert r['hold_cms']+r['timing_cms']+r['neither_cms']==pytest.approx(r['size_cms'],abs=0.003)

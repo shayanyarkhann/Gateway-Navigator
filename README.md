@@ -1,18 +1,52 @@
 # Gateway Navigator
 
-**The open flight record of the Gateway orbit.** *In development. The method works, and the full catalogue is next.*
+**The open flight record of the Gateway orbit.**
 
 [![tests](https://github.com/shayanyarkhann/Gateway-Navigator/actions/workflows/tests.yml/badge.svg)](https://github.com/shayanyarkhann/Gateway-Navigator/actions/workflows/tests.yml)
 
-NASA chose an unusual orbit around the Moon for its Gateway station: a 9:2 near-rectilinear halo orbit, or NRHO. The station was [paused in March 2026](https://www.planetary.org/articles/ignition-new-nasa-initiatives), but one spacecraft has flown its orbit since November 2022. CAPSTONE's path is public. When its engine fired, and why, is not listed anywhere we could find.
+NASA chose an unusual orbit around the Moon for its Gateway station: a 9:2 near-rectilinear halo orbit, or NRHO. The station was [paused in March 2026](https://www.planetary.org/articles/ignition-new-nasa-initiatives), but one spacecraft, CAPSTONE, has flown its orbit since November 2022. JPL publishes CAPSTONE's path. A search found no public list of its engine burns.
 
 This project recovers the burns from the path and asks one question:
 
 > **Where did the Δv go: staying on the orbit, or staying on schedule?**
 
-## A burn you can find by hand
+## What it found
 
-This is how CAPSTONE's velocity changed in five hours of 21 December 2022, straight from JPL's public record, in m/s:
+**Holding the orbit alone would have taken 13.0 of the 17.9 m/s that CAPSTONE spent on maintenance, or 72%.** Nearly all the rest went into arriving on time. The two goals need almost the same push, though. If the schedule is charged first, only 21% is left for the orbit. The [report](docs/REPORT.md#7-the-bill) explains why the orbit comes first.
+
+![Every flown burn, split into the cost of holding the orbit and the cost of arriving on time](docs/figures/fuel_split.png)
+
+**Eight burns in the public record never happened.** They are plans that stayed in the file, and they make the public path wrong by 25 to 186 km for days at a time. One real burn, on 1 August 2024, is missing from the record.
+
+![How far the path with and without each burn ends up from the start of the next navigation file](docs/figures/never_flown.png)
+
+**The burns follow the operators' published steering rule to 0.4°.** That is the median for 43 burns the method had never seen. In mid-2025 the target moves from 6.5 orbits ahead to 2.5, and in 2026 it moves back.
+
+![Median angle between the burns and the plane each look-ahead predicts](docs/figures/look_ahead.png)
+
+## The list
+
+[`data/capstone_burns.csv`](data/capstone_burns.csv) has every transfer, insertion and maintenance burn from July 2022 to July 2026: 71 flown maintenance burns, the eight that never happened, and nine burns from before that phase. Each row has a time, a direction, a size, an uncertainty and what the burn was for. [DATA.md](docs/DATA.md) explains the columns.
+
+```python
+import csv
+burns=[b for b in csv.DictReader(open('data/capstone_burns.csv')) if b['status']!='never flown']
+for b in burns[-5:]: print(b['name'],b['time_utc'],b['flown_cms'],'cm/s')
+```
+
+## How far to trust it
+
+- The rules and two predictions were [frozen in public](PROTOCOL.md) before the full record was opened. Both predictions passed.
+- Three of the other checks failed. The [report](docs/REPORT.md#4-what-was-fixed-in-advance-and-how-it-came-out) says why. One of those failures led to the burns that never happened.
+- Eleven of twelve burn sizes published by the operators match to within 1%.
+- Without the cancelled burns, five of six counts published by the operators match exactly.
+- The same test finds a cancelled burn from the trip to the Moon, which NASA's blog confirms, and the two burns that the operators say were cut short.
+
+It can't tell you how much fuel was used, and the operators haven't reviewed it. Corrections are very welcome: [how to send one](CONTRIBUTING.md).
+
+## Find a burn by hand
+
+This is how CAPSTONE's velocity changed in five hours of 21 December 2022, straight from JPL's record, in m/s:
 
 | Hour (TDB) | Change in vx | Change in vy | Change in vz |
 | --- | ---: | ---: | ---: |
@@ -22,42 +56,37 @@ This is how CAPSTONE's velocity changed in five hours of 21 December 2022, strai
 | 11:00 to 12:00 | +1.400 | −3.402 | +4.848 |
 | 12:00 to 13:00 | +1.472 | −3.426 | +4.902 |
 
-Gravity changes smoothly, so one hour stands out. Subtract the average of the hours before and after it, and 0.63 m/s is left over. The operators' own figure for that burn is 0.634 m/s.
+Gravity changes smoothly, so one hour stands out. Subtract the average of the hours before and after it, and 0.63 m/s is left over. The operators' own figure for that burn is 0.634 m/s. There is a [classroom version](docs/WORKSHEET.md) with the full table.
 
-The code does the same for every hour of the mission, with a proper model of gravity and sunlight. There is a [classroom version](docs/WORKSHEET.md) too.
+## Run it
 
-## Status, 29 December 2026
-
-| Part | State |
-| --- | --- |
-| Method | Works on four real burns. Each comes back within 0.1% of a size the operators published. |
-| Rules and predictions | Frozen in [PROTOCOL.md](PROTOCOL.md) before the full record was opened. |
-| Full trajectory, burn catalogue and answer | Not here yet. |
-| Earlier PID versus LQR comparison | Closed. Both scripts followed a path that was not the true orbit, so please do not quote their results. The code is kept on [`archive-2026`](https://github.com/shayanyarkhann/Gateway-Navigator/tree/archive-2026). |
-
-## Read more
-
-- [The project, step by step](docs/EXPLAINED.md), in plain language
-- [Method](docs/METHOD.md), [data](docs/DATA.md) and [validation](docs/VALIDATION.md)
-- [Project state](docs/STATE.md) and [how to work on it](docs/HANDOVER.md)
-
-## Run the tests
+Python 3.11 or newer. No network needed, because the raw record is included.
 
 ```bash
 git clone https://github.com/shayanyarkhann/Gateway-Navigator
 cd Gateway-Navigator
 pip install -r requirements.txt
-python -m pytest
+python examples/did_it_happen.py   # one second: did two of the burns happen?
+python -m gn rebuild               # about eight minutes: everything from the raw record
+python -m pytest                   # about three minutes
 ```
 
-They take about three minutes and need no network. Python 3.11 or newer.
+## Read more
+
+| | |
+| --- | --- |
+| [Report](docs/REPORT.md) | The question, the results, the failed checks and the limits |
+| [Step by step](docs/EXPLAINED.md) | The same story in plain language, with hard questions answered |
+| [Method](docs/METHOD.md), [data](docs/DATA.md), [validation](docs/VALIDATION.md) | The details |
+| [Protocol](PROTOCOL.md) | What was fixed before the record was opened, and what changed after |
+| [Project state](docs/STATE.md), [handover](docs/HANDOVER.md) | Where things stand and how to work on them |
 
 ## Who did what
 
 Shayan started this project and directs it. The question above came out of a review of the first version, and he approved it. The code and documents are written by Claude, an AI assistant made by Anthropic, working for him.
 
-The theory and the steering rule belong to the researchers and operators cited in the [method](docs/METHOD.md). The trajectory comes from the CAPSTONE navigation team, through [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/). This project isn't affiliated with NASA, JPL or Advanced Space.
+The theory and the steering rule belong to the researchers and operators cited in the [report](docs/REPORT.md#references). The trajectory comes from the CAPSTONE navigation team, through [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/). This project isn't affiliated with NASA, JPL or Advanced Space.
 
-## Licence
+An earlier version compared two controllers, PID and LQR. Both followed a path that was not the true orbit, so please don't quote those results. The code is kept on the branch [`archive-2026`](https://github.com/shayanyarkhann/Gateway-Navigator/tree/archive-2026).
 
-[MIT](LICENSE)
+Code and catalogue: [MIT](LICENSE). To cite, see [CITATION.cff](CITATION.cff).

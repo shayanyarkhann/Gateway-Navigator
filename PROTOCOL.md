@@ -106,3 +106,36 @@ Sections 1 to 9 are as first frozen, apart from the sentence above about branche
 5. **A test of the names.** The catalogue names burns by counting orbits from OMM-5, in December 2022. NASA's autoNGC team [planned a burn numbered 184](https://ntrs.nasa.gov/api/citations/20260007794/downloads/AutoOnbrdNavAndMssnPlanNRHO_grphc_artst.pdf) aboard the spacecraft, with the last data cut-off on 9 March 2026 at 02:13. Counting 179 orbits from OMM-5 puts burn 184 on 10 March 2026 at about 02:00 UTC. If the operators went ahead with it, the record should show a burn within 12 hours of that time. The size isn't a fair check, because the last onboard plan (28.0 cm/s) used a position that was about 25 km off.
 6. **What the next file says.** Where the record only holds a plan, the navigation file after it was made with tracking from after the burn. Flying back from the start of that file to the burn should show what the engine really did. These revised sizes are exploratory. They go into the catalogue only if all three known plans (OMM-10, OMM-13 and OMM-22) come within 5% of the operators' reconstructions, or within the blur caused by the two files disagreeing, if that is larger. The average change will also be compared with the operators' own averages: 4.57 cm/s, 13% in size and 6.08° in direction.
 7. **The open questions.** The code for section 8 and for point 6 is in `gn/explore.py`. It was written before the download too.
+
+## 11. What happened when the record was opened
+
+The full record was downloaded on 29 December 2026 at 07:20 UTC, after everything above was public. The first rebuild used the frozen code without a single change. Commit [`d912417`](https://github.com/shayanyarkhann/Gateway-Navigator/commit/d912417) holds what came out, and `results/summary.json` still holds exactly those numbers.
+
+**How the checks came out**
+
+| Fixed in advance | Result | |
+| --- | --- | --- |
+| Prediction 1, the rule | Median miss 0.42° over 43 burns, against 12.1° from the symmetry plane | Passed |
+| Prediction 2, the distance | The 7th closest approach fits best | Passed |
+| Prediction 3, the share | 70%, range 62% to 78%. With the schedule first, 24% | Measured |
+| Nine published sizes within 3% | Eight. The insertion burn, NIM, is 3.2% off | Failed |
+| Six published counts within one burn | Two | Failed |
+| Planted burns of 5 cm/s or more | 121 of 124 found, sizes within 0.5% | Passed |
+| 100 quiet days | No false burns | Passed |
+| Flown check of the split, limit 5% | 0.7% at worst | Passed |
+| Burn 184 within 12 hours of the predicted time | 23 hours early | Failed |
+| Next file agrees with three known reconstructions | All three | Passed |
+| A change of plan after July 2025 | Yes, towards the 3rd closest approach | Found |
+
+**What was added afterwards**
+
+The failed count check had a cause: some burns in the record are plans that were never carried out. The next navigation file shows it. (NASA's blog confirms one such case, a transfer burn planned for 9 July 2022.) So a second layer was added on top of the frozen one. Its results are in `results/flight_record.json`, and its limits were chosen after seeing the data:
+
+- A burn **never happened** if the next file shows less than 20% of it, nothing beyond the blur, and the path without the burn meets that file at least five times more closely.
+- A burn was **cut short** if it surely stayed below 80% of its plan.
+- The next file's size replaces the recorded one when its blur is below 10% of the burn, or when the burn was cut short. A next file that starts more than 600 hours later isn't used.
+- Three events that the frozen rule called *unclear* (OMM-45, OMM-56 and OMM-124) are taken as burns. Their paths miss by 22 to 45 m, while files usually disagree by kilometres.
+- A burn is **left out of the record** if two files disagree in a way that points to one clear change of speed, of at least 4 cm/s and ten times what the remaining gap explains, more than a day after any listed burn.
+
+Other changes that don't affect the frozen results: the fit uncertainty no longer reaches into neighbouring events, a second burn on the same orbit gets a letter, and three more published sizes were added as extra checks.
+

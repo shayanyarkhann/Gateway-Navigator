@@ -43,7 +43,7 @@ def calendar(ax):
 
 def fuel_split(burns,w):
     b3=w['bill']
-    f,ax=frame(f"Keeping a schedule raised CAPSTONE's Δv bill from {b3['hold_ms']:.1f} to {b3['total_ms']:.1f} m/s",
+    f,ax=frame(f"Holding the orbit alone would have taken {b3['hold_ms']:.1f} of CAPSTONE's {b3['total_ms']:.1f} m/s",
         f"Each bar is one of {b3['burns']} burns that kept the orbit. Outlines are {len(w['never_flown'])} planned burns that never happened.",(9.6,4.8))
     stay=[b for b in burns if b['flown_hold_cms'] is not None]
     base=np.zeros(len(stay))
@@ -84,7 +84,7 @@ def counts(burns,w):
     c=w['published_counts']
     f,ax=frame(f"Without the burns that never happened, {sum(q['exact'] for q in c)} of {len(c)} counts match exactly",'Lines: maintenance burns in this catalogue. Rings: how many the operators said they had done, on the day they said it.')
     until=datetime(2024,7,15)
-    for q,colour,width,name in((burns,'#bdbdbd',1.6,'every burn in the record'),([b for b in burns if b['status']!='never flown'],HOLD,2.2,'burns that were flown')):
+    for q,colour,width,name in(([b for b in burns if b['in_record']=='yes'],'#bdbdbd',1.6,'every burn in the record'),([b for b in burns if b['status']!='never flown'],HOLD,2.2,'burns that were flown')):
         x=[date(when(b)) for b in q if date(when(b))<until]
         ax.step([date(M.SETTLED),*x,until],[*range(len(x)+1),len(x)],where='post',color=colour,linewidth=width,label=name)
     ax.scatter([datetime.strptime(q['date'],'%Y-%m-%d') for q in c],[q['published'] for q in c],s=85,facecolor='white',edgecolor=TIMING,linewidth=2,zorder=3,label="operators' count")

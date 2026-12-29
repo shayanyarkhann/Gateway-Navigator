@@ -118,7 +118,7 @@ def check(a):
     o=f['schedule_first']
     print(f"The other way round: arriving on time alone needed {o['timing_alone_ms']:.2f} m/s, which leaves {100*o['share']:.0f}% for the orbit")
     f,g=w['bill'],w['after_a_cancelled_burn']
-    print(f"\nWHAT REALLY FLEW, WORKED OUT AFTERWARDS\n{w['burns_in_the_record']} maintenance burns in the record, {w['flown']} flown. Never flown: {', '.join(w['never_flown'])}. Cut short: {', '.join(w['cut_short'])}")
+    print(f"\nWHAT REALLY FLEW, WORKED OUT AFTERWARDS\n{w['burns_in_the_record']} maintenance burns in the record. {w['flown']} flown, counting those it leaves out: {', '.join(w['left_out_of_the_record']) or 'none'}. Never flown: {', '.join(w['never_flown'])}. Cut short: {', '.join(w['cut_short'])}")
     print('Counts against the operators: '+', '.join(f"{q['found']}/{q['published']}" for q in w['published_counts']))
     print('Extra sizes: '+', '.join(f"{q['name']} {100*q['off_by']:+.2f}%" for q in w['published_sizes_extra']))
     print(f"Bill for {f['burns']} burns: holding the orbit alone {f['hold_ms']:.2f} of {f['total_ms']:.2f} m/s, or {100*f['share']:.0f}% ({100*f['range95'][0]:.0f}% to {100*f['range95'][1]:.0f}%)")

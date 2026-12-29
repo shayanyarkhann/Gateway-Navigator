@@ -4,7 +4,7 @@
   "burns": 77,
   "total_ms": 20.5651,
   "hold_ms": 14.5081,
-  "share": 0.705472,
+  "share": 0.705471,
   "range95": [
    0.624523,
    0.778403
@@ -12,35 +12,35 @@
  },
  {
   "counting": "flown burns, sizes as recorded",
-  "burns": 69,
-  "total_ms": 18.6998,
-  "hold_ms": 13.5617,
-  "share": 0.725231,
+  "burns": 70,
+  "total_ms": 18.8596,
+  "hold_ms": 13.7207,
+  "share": 0.727516,
   "range95": [
-   0.6422,
-   0.8016
+   0.645488,
+   0.805584
   ]
  },
  {
   "counting": "flown burns, best sizes",
-  "burns": 69,
-  "total_ms": 17.7509,
-  "hold_ms": 12.8102,
-  "share": 0.721667,
+  "burns": 70,
+  "total_ms": 17.9107,
+  "hold_ms": 12.9692,
+  "share": 0.724105,
   "range95": [
-   0.640629,
-   0.794473
+   0.64408,
+   0.798592
   ]
  },
  {
   "counting": "flown burns, best sizes, each judged at the look-ahead it fits",
-  "burns": 69,
-  "total_ms": 17.7509,
-  "hold_ms": 12.7931,
-  "share": 0.720706,
+  "burns": 70,
+  "total_ms": 17.9107,
+  "hold_ms": 12.9521,
+  "share": 0.723152,
   "range95": [
-   0.638779,
-   0.794783
+   0.642425,
+   0.799105
   ]
  },
  {

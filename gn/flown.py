@@ -4,7 +4,7 @@ The next file was made with later tracking, so it knows better. This layer was a
 import numpy as np
 from gn import mission as M
 from gn.constants import CM_S,HOUR
-from gn.events import natural_rate
+from gn.events import Event,meet,natural_rate
 from gn.paths import fly
 from gn.targets import PUBLISHED_AIM,split,unit
 SAME_PLACE=100.0 # metres. Files that meet nearly always disagree by more than this, so an unclear event with a smaller jump is taken as a burn.
@@ -13,6 +13,9 @@ CLOSER=5.0 # ...and the path without the burn meets the next file at least this 
 CUT=0.8 # a burn that surely stayed below this share of its plan was cut short
 SHARP=0.1 # trust the next file's size only when its blur is below this share of the burn
 LATE=600.0 # hours. If the next file starts later than this, too much has happened in between.
+BACK,FAR=330,30000.0 # hours to look back from each join, and km from the Moon. Closer in, paths change too fast to compare.
+APART=24.0 # hours. A listed burn that came out weaker than planned looks like a second burn close by, so stay a day away from listed ones.
+CLEAR=10.0 # a speed change this many times larger than the leftover gap explains must be a burn
 STRONG=5.0 # cm/s. Below this, the part of a burn that holds the orbit is too small to compare with the next lap.
 
 def turned(a,b): return float(np.degrees(np.arccos(np.clip(unit(a)@unit(b),-1,1)))) # 0 to 180, because here it matters which way a push points
@@ -76,12 +79,41 @@ def best_guess(e,back,status):
     if back is not None and (status=='cut short' or back['blur_cms']<SHARP*e.size): return back['dv'],'next file'
     return e.dv,'record'
 
+def left_out(events,t,y,push,sky):
+    """Burns that happened but aren't in the record. If a file's forecast didn't know about a burn, the next file starts somewhere else.
+    Fly each new file backward over the old path. If the two cross, with a clear change in speed and no listed burn nearby, that's where the engine fired."""
+    late=[e for e in events if e.t>M.SETTLED]
+    out=[]
+    for j in (e for e in late if e.kind=='join'):
+        stop=max((e.t for e in late if e.kind in('maintenance','unclear') and e.t<j.t),default=M.SETTLED)
+        small=[e for e in late if e.kind=='small' and e.t<j.t]
+        k=float(np.median(push[max(0,j.before-100):j.after+1]))
+        now,s,best=t[j.after],y[j.after],None
+        for n in range(j.before,max(1,j.before-BACK),-1):
+            if t[n]<stop+APART*HOUR: break
+            for q in reversed([q for q in small if t[n]<q.t<=now]):
+                s=fly(now,s,q.t,k,sky)
+                s[3:]-=q.dv
+                now=q.t
+            s=fly(now,s,t[n],k,sky)
+            now,gap=t[n],np.linalg.norm(s[:3]-y[n,:3])
+            if np.linalg.norm(y[n,:3])>FAR and (best is None or gap<best[0]): best=(gap,n,s)
+        if best is None: continue
+        gap,n,s=best
+        change=np.linalg.norm(s[3:]-y[n,3:])
+        if change*CM_S<M.SMALLEST or change<CLEAR*natural_rate(np.linalg.norm(y[n,:3]))*gap: continue
+        a,b=max(0,n-2),min(len(t)-1,n+2)
+        when,dv,jump=meet(t[a],y[a],t[b],fly(t[n],s,t[b],k,sky),k,sky)
+        out.append(Event(a,b,when,dv,float(np.linalg.norm(jump)*1e3),jump,'maintenance','between files',fly(t[n],s,when,k,sky)))
+    # Two joins can point at the same burn. Keep the closer crossing.
+    return [e for e in out if not any(q is not e and abs(q.t-e.t)<24*HOUR and q.miss<e.miss for q in out)]
+
 def add_columns(row,e,aims,events,t,y,push,sky):
     """Everything this layer knows about one burn."""
-    back=look_back(e,events,t,y,push,sky)
+    back=look_back(e,events,t,y,push,sky) if e.state is None else None
     ways=two_ways(e,events,t,y,push,sky) if back else (None,None)
     status=verdict(e,back,ways)
-    dv,source=best_guess(e,back,status)
+    dv,source=best_guess(e,back,status) if e.state is None else (e.dv,'between files')
     row|={'found_by':e.found_by,'status':status,'flown_cms':float(np.linalg.norm(dv)*CM_S),'flown_from':source,'flown_dvx_cms':float(dv[0]*CM_S),'flown_dvy_cms':float(dv[1]*CM_S),'flown_dvz_cms':float(dv[2]*CM_S)}
     if back: row|={'next_file_cms':back['size_cms'],'next_file_turn_deg':back['turned_deg'],'next_file_blur_cms':back['blur_cms'],'next_file_after_h':back['hours_to_next_file'],'miss_with_burn_km':ways[0],'miss_without_burn_km':ways[1]}
     if aims is not None and aims.comes_round(PUBLISHED_AIM) and status!='never flown':

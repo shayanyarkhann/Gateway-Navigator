@@ -1,6 +1,6 @@
 # Method
 
-How a public trajectory becomes a list of engine burns, and how each burn is split into a cost for the orbit and a cost for the schedule. The limits used here are fixed in [PROTOCOL.md](../PROTOCOL.md). [EXPLAINED.md](EXPLAINED.md) tells the same story without equations.
+How a public trajectory becomes a list of engine burns, and how each burn is split into a cost for the orbit and a cost for the schedule. The limits in sections 1 to 6 were fixed in [PROTOCOL.md](../PROTOCOL.md) before the full record was opened. Section 7 was added afterwards. The results are in [REPORT.md](REPORT.md). [EXPLAINED.md](EXPLAINED.md) tells the same story without equations.
 
 ## 1. The path with the engine off
 
@@ -43,7 +43,7 @@ JPL's record is 140 navigation files placed end to end, and neighbouring files d
 
 - If the two paths pass within 2 m, or within 0.2% of the distance the burn could have moved the spacecraft, the event is a **burn**.
 - Otherwise it is a **join**.
-- A join with at least 4 cm/s of velocity change, and more than 5 times what its position jump explains, is **unclear**. When two orbit estimates disagree by a distance *d* at radius *r*, their speeds usually disagree by about $d\sqrt{\mu_M/r^3}$. Much more than that suggests a hidden burn.
+- A join with at least 4 cm/s of velocity change, and more than 5 times what its position jump explains, is **unclear**. Three of these turned out to be burns, see section 7. When two orbit estimates disagree by a distance *d* at radius *r*, their speeds usually disagree by about $d\sqrt{\mu_M/r^3}$. Much more than that suggests a hidden burn.
 
 Neighbouring flagged hours are first tried as one event. If that doesn't give a clean crossing, each hour is examined alone.
 
@@ -82,15 +82,27 @@ The first three add up to the size of the burn. The fourth is a separate view of
 
 **Read this before quoting the split.** The two gradients are only about 10° apart, because the same growing error drives both. One push often serves both goals, so the two *alone* costs can add up to more than the burn itself. The split charges the orbit first for a reason. As the look-ahead grows, $\mathbf g_s$ settles on the direction that controls the orbit's own instability, and that has to be cancelled whether or not there is a schedule. The report gives the sum both ways round.
 
-*hold* is a straight-line estimate. `python -m gn alone` checks it by finding the smallest speed-only burn on the real, curved problem. For the four known burns the two agree within 0.2%.
+*hold* is a straight-line estimate. `python -m gn alone` checks it by finding the smallest speed-only burn on the real, curved problem. For the five largest burns the two agree within 0.7%.
 
-## 7. Uncertainty
+## 7. Planned or flown?
+
+The last part of every navigation file is a forecast, so a burn in it may be only a plan. The next file was made with later tracking. Three comparisons use that.
+
+**What did the engine really do?** Take the first state of the next file, fly it backward to the burn, and undo any small events on the way. The velocity there, minus the velocity of the path before the burn, is what the engine did. The two paths are a distance *g* apart at that moment, because the files disagree about the position. A gap like that usually comes with a velocity error of about $g\sqrt{\mu_M/r^3}$, which the catalogue calls the *blur*.
+
+**Did it happen at all?** Fly forward to the start of the next file twice, once with the burn as recorded and once without it, and see which one arrives closer.
+
+**Is a burn missing?** Fly each new file backward over the old path. If the two cross far from any listed burn, with a clear change of speed, the engine fired there and the record doesn't show it.
+
+The limits for calling a burn *never flown*, *cut short* or *left out* are in section 11 of the protocol. `examples/did_it_happen.py` repeats the second comparison with nothing but SciPy and point-mass gravity.
+
+## 8. Uncertainty
 
 - **Fit.** Each burn is measured again from states 2, 5 and 9 hours further out. Half the range of the sizes is `size_spread_cms`, and the largest change in direction is `direction_spread_deg`.
-- **The record itself.** This is the larger part. The operators put the 3σ error of their own reconstructions at 3.35%, and some burns in the record are plans rather than reconstructions. See [DATA.md](DATA.md).
+- **Plan or outcome.** This is the larger part. The next file corrects it for about two thirds of the flown burns, with a blur of less than 10% of the burn. For the rest the recorded size is kept, and the operators' own average difference between plan and outcome is 13%.
 - **The share.** The 95% range comes from drawing the burns again 10,000 times with repeats. It shows how much the answer depends on which burns happened to occur. It doesn't cover a different way of splitting them, which matters more.
 
-## 8. Numerical accuracy
+## 9. Numerical accuracy
 
 | Part | How | Agreement |
 | --- | --- | --- |
@@ -101,20 +113,22 @@ The first three add up to the size of the burn. The fourth is a separate view of
 
 All seven nudged versions take identical steps. Otherwise step-size noise would hide the tiny differences between them.
 
-## 9. Why burns point where they do
+## 10. Why burns point where they do
 
 `gn/ideal.py` holds the textbook version of this orbit, with the Earth and Moon on circles and nothing else pulling. There, one kind of error grows by a factor of 2.19 every orbit and another shrinks by the same factor.
 
 The cheapest direction for cancelling the growing error at any point is the direction in which the shrinking error displaces position at that point. This follows from the symplectic structure of the equations, and the tests confirm it numerically. It also explains a pattern in the real burns. The operators burn near the same point of every orbit, so the *hold* direction hardly moves: in the frame that turns with the Moon, it stays within about 6° across the four known burns. The burns themselves point up to 80° apart.
 
-## 10. Choices that could have gone another way
+## 11. Choices that could have gone another way
 
-| Choice | Alternative | Effect |
+| Choice | Alternative | Effect on the orbit's share |
 | --- | --- | --- |
-| Charge the orbit first | Charge the schedule first | Large: 73% against 20% for the four known burns |
-| Judge at the 7th closest approach | Any from the 4th to the 10th | Small: *hold* moves by less than 2% for the larger known burns |
+| Charge the orbit first | Charge the schedule first | Large: 72% becomes 21% |
+| Count only burns that were flown | Every burn in the record | 72% becomes 70% |
+| Use the best estimate of each size | Use the recorded sizes | Under half a point |
+| Judge every burn at the 7th closest approach | Judge each at the look-ahead it fits | About a tenth of a point |
 | Count burns of 4 cm/s or more | A lower limit | Would mix in wheel-unloading firings of about 1 cm/s |
-| One state per hour | Every six hours | Small: OMM-5 changes from 63.37 to 63.34 cm/s |
+| One state per hour | Every six hours | Hardly any: OMM-5 changes from 63.37 to 63.34 cm/s |
 
 ## References
 

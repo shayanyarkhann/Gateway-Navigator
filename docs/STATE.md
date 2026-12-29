@@ -6,7 +6,7 @@
 
 Paste this:
 
-> Continue Gateway Navigator: https://github.com/shayanyarkhann/Gateway-Navigator. Read `docs/STATE.md` first, then start from "Next actions". The direction is settled, so don't reopen it. Keep the rules in `PROTOCOL.md` as they are.
+> Continue Gateway Navigator: https://github.com/shayanyarkhann/Gateway-Navigator. Read `docs/STATE.md` first, then start from "Next actions". The direction is settled, so don't reopen it. Keep the frozen rules in `PROTOCOL.md` as they are.
 
 ## Purpose
 
@@ -16,83 +16,87 @@ The project is not a controller comparison, an app or a course, and it uses no m
 
 ## Where things stand
 
-| Milestone | State | Evidence |
-| --- | --- | --- |
-| Old work kept safe, front page corrected | Done | Branch `archive-2026` |
-| Gravity model, burn finder, steering calculation, cost split | Done | [VALIDATION.md](VALIDATION.md), sections 1 to 5 |
-| Rules and predictions frozen before the download | Done | [PROTOCOL.md](../PROTOCOL.md), branches `protocol-v1` and `protocol-v2` |
-| Method, data, validation, plain-language guide, worksheet, handover | Done, to be extended with results | `docs/` |
-| Full trajectory downloaded | **Waiting** | See "Known problems" |
-| Burn catalogue, answer, figures | Not started, needs the trajectory | |
-| Report and final front page | Not started, needs the results | |
-| Release 2.0.0 | Not started | |
+**Release candidate 2.0.0-rc1.** Everything planned for the release exists. What's left needs people: a review, an outside rebuild and the release itself.
 
-## Findings so far
+| Milestone | State |
+| --- | --- |
+| Old work kept safe on `archive-2026` | Done |
+| Rules and predictions frozen (`protocol-v1`, `protocol-v2`) | Done, before the download |
+| Trajectory downloaded, 35,305 hourly states | Done, 29 December 2026 |
+| Frozen protocol run, results saved unchanged | Done, commit `d912417` and `results/summary.json` |
+| Second layer: which burns were really flown | Done, `results/flight_record.json` |
+| Catalogue, figures, report, all documents | Done |
+| Tests, and a rebuild on GitHub that must give the same numbers | Done |
+| Review by Shayan | **Next** |
+| Rebuild by someone outside the project | Not started |
+| Operators asked for comments | Not started |
+| Release 2.0.0 with a DOI | Not started |
 
-From four burns only. They were used to build the method, so none of this is a test yet.
+## Findings
 
-- Each burn comes back within 0.1% of a size the operators published. One matches the reconstruction and three match the plan, so JPL's record mixes both.
-- All four lie within 0.3° of the plane that the operators' published rule predicts, at the 7th closest approach after the burn.
-- Holding the orbit alone would have cost 73% of their Δv. Charged the other way round, with the schedule first, only 20% is left for the orbit. The two goals point almost the same way, so both numbers have to be shown together.
+1. Holding the orbit alone would have taken 12.97 of 17.91 m/s, 72% (64% to 80%). With the schedule charged first, 21%.
+2. Eight burns in JPL's record never happened: OMM-19, 25, 69, 70, 80, 85, 138 and 156. OMM-81 and OMM-82 were cut short. OMM-95, on 1 August 2024, is missing from the record.
+3. The operators' rule fits 43 unseen burns to 0.42° in the median.
+4. From late June 2025 the burns aim 2.5 orbits ahead, and from 22 March 2026 they aim 6.5 ahead again.
+5. After a cancelled burn, holding the orbit cost 2.0 times as much one orbit later. Expected: 2.1.
+
+Failed checks: the size of the insertion burn (3.2% off, limit 3%), the burn counts before the correction, and the time of burn 184 (23 hours early, limit 12).
 
 ## Data, and how far it is checked
 
 | Data | State |
 | --- | --- |
-| `data/raw`, JPL's hourly record | Not downloaded yet |
-| `data/published_burns.csv`, nine sizes | Copied from the operators' 2024 paper. Four compared so far, all agree |
-| `data/published_counts.csv`, six counts | Copied from public updates. Not compared yet |
+| `data/raw`, JPL's hourly record | Complete, with checksums. `python -m gn verify` compares it with JPL again |
+| `data/published_burns.csv`, `published_extra.csv` | Twelve sizes from the operators' 2024 paper. Eleven match within 1% |
+| `data/published_counts.csv` | Six counts. Five match exactly after the correction |
 | `gn/data/moon_gravity.csv` | Checked against a separate formula and against the real flight |
-| `tests/data` | 44 six-hourly states and 30 hourly states, copied from JPL Horizons on 28 December 2026 |
 
 ## Decisions, and why
 
 | Decision | Why |
 | --- | --- |
-| Retire the PID against LQR comparison | Both scripts followed a path that wasn't the true orbit, and the scenarios weren't alike. The question had also been answered elsewhere |
+| Retire the PID against LQR comparison | Both scripts followed a path that wasn't the true orbit, and the scenarios weren't alike |
 | Recover burns from public data instead | Real data, a clear question, values to check against, and no public list found |
-| Measure a burn where the two paths cross | It gives the time as well as the size, and it tells burns from file joins |
 | Test the rule at the 7th closest approach | It is what the operators published, not what fits best |
-| Charge the orbit first in the split | The orbit's growing error has to be cancelled with or without a schedule. The other order is reported beside it |
-| Leave out burns under 4 cm/s | Wheel-unloading firings are about 1 cm/s, and the operators don't plan maintenance burns under 5 |
+| Charge the orbit first in the split | The orbit's growing error has to be cancelled with or without a schedule. The other order is always shown too |
+| Keep the frozen results and the corrected ones apart | The second layer was designed after seeing the data. Readers should be able to tell |
+| Call eight burns "never flown" | The next navigation files, the operators' counts and separate code all agree. The same test is right about a transfer burn that NASA stood down and about the two burns that were cut short |
 | Say "no public list was found", never "the first" | Nobody can prove that a list doesn't exist |
 | Say openly that an AI wrote the code | It's true |
 
 ## Known problems
 
-1. **JPL can't be reached from the AI workspace.** Its network settings block `ssd.jpl.nasa.gov`. The download code is ready: it has been run against a stand-in for JPL, and the links it builds were opened by hand and work. Any one of these solves it:
-   - Open the [download workflow](https://github.com/shayanyarkhann/Gateway-Navigator/actions/workflows/fetch.yml) on GitHub, sign in, press **Run workflow**, then the green button. It takes a few minutes and saves the data to `main`.
-   - Run `python -m gn fetch` on any computer, then commit `data/raw`.
-   - Allow `ssd.jpl.nasa.gov` in the workspace's network settings.
-2. **Tags and releases have to be made on the GitHub website.** The workspace can push branches but not tags.
-3. **A burn in the same hour as a file join** can't be measured cleanly. It is marked *unclear*, or missed if the join is large. The published burn counts will show whether that happened.
+1. **Tags and releases have to be made on the GitHub website.** The AI workspace can push branches but not tags.
+2. **The sixth published count is off by one or two.** The operators' text doesn't say whether burns that were cut short are included.
+3. **Other burns could be missing.** Files disagree strongly around 24 June 2024 and 23 November 2025, but not in a way that points to one clear burn.
+4. **The AI workspace can't reach JPL.** New downloads go through the [download workflow](https://github.com/shayanyarkhann/Gateway-Navigator/actions/workflows/fetch.yml) on GitHub or `python -m gn fetch` on any computer.
 
 ## Next actions
 
-1. Get `data/raw` (problem 1), then `git pull`.
-2. `python -m gn rebuild`, then `python -m gn check`. About six minutes. Expect somewhere between 60 and 75 maintenance burns.
-3. Look at every *unclear* event, every burn within two hours of a join, and the gaps in the count.
-4. `python -m gn explore` for the open questions, then `python -m gn simulate` and `python -m gn alone`. The last two take around five minutes each.
-5. Write down every deviation from the protocol.
-6. Look at each figure. Titles must state what the data shows.
-7. Write `docs/REPORT.md`. Extend `VALIDATION.md` and `EXPLAINED.md` with the results. Rewrite the front page around them.
-8. Clone into an empty folder, install, rebuild, and check that every file comes out the same.
-9. Prepare release notes. Shayan makes the release on GitHub, ideally with Zenodo connected so that it gets a DOI.
-10. Before calling it 2.0.0: one person outside the project rebuilds it, and Shayan has reviewed every part.
+1. Shayan reads the report and the step-by-step guide, and checks the name in `CITATION.cff`.
+2. One person outside the project follows the front page on their own computer: install, `python examples/did_it_happen.py`, `python -m gn rebuild`. Record who, when and what happened in `docs/VALIDATION.md`.
+3. Shayan writes to the operators. Two questions matter most: were these eight burns cancelled, and does a public list of burns exist? Add their answer to the report, whatever it is.
+4. Fix what comes up. Rerun `python -m gn rebuild` and the tests.
+5. Make the release as described in [HANDOVER.md](HANDOVER.md#making-a-release).
+
+After the release, the project is finished. Corrections are welcome, new features aren't planned.
 
 ## Test and rebuild
 
 ```bash
 pip install -r requirements.txt
-python -m pytest          # about three minutes
-python -m gn rebuild      # needs data/raw
+python -m pytest                   # about three minutes
+python examples/did_it_happen.py   # one second
+python -m gn rebuild               # about eight minutes
 python -m gn check
 ```
+
+`requirements-lock.txt` has the exact versions behind the published numbers.
 
 ## Dates
 
 | Date | Aim |
 | --- | --- |
-| 1 January 2027 | Clean, honest public repository |
-| 8 February 2027 | Main work starts, after the AIME |
-| 18 April 2027 | Target for release 2.0.0 |
+| 1 January 2027 | Clean, honest public repository. Reached on 29 December 2026 |
+| 8 February 2027 | Review, outside rebuild and contact with the operators, after the AIME |
+| 18 April 2027 | Release 2.0.0 at the latest |

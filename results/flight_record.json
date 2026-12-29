@@ -1,5 +1,8 @@
 {
  "burns_in_the_record": 78,
+ "left_out_of_the_record": [
+  "OMM-95"
+ ],
  "never_flown": [
   "OMM-19",
   "OMM-25",
@@ -25,39 +28,39 @@
  "left_the_orbit": [
   "OMM-203"
  ],
- "flown": 70,
+ "flown": 71,
  "bill": {
-  "burns": 69,
-  "total_ms": 17.7509,
-  "hold_ms": 12.8102,
-  "timing_ms": 4.64891,
-  "neither_ms": 0.29176,
-  "share": 0.721665,
+  "burns": 70,
+  "total_ms": 17.9107,
+  "hold_ms": 12.9692,
+  "timing_ms": 4.64898,
+  "neither_ms": 0.29251,
+  "share": 0.724103,
   "range95": [
-   0.640626,
-   0.794474
+   0.644077,
+   0.798591
   ],
   "schedule_first": {
-   "timing_alone_ms": 13.6227,
-   "orbit_adds_ms": 3.83637,
-   "share": 0.216123,
+   "timing_alone_ms": 13.7796,
+   "orbit_adds_ms": 3.8386,
+   "share": 0.214319,
    "range95": [
-    0.151873,
-    0.288796
+    0.150362,
+    0.287106
    ]
   }
  },
  "flown_cms": {
   "smallest": 4.616,
-  "median": 19.887,
-  "mean": 25.7259,
+  "median": 18.831,
+  "mean": 25.5867,
   "largest": 81.307
  },
  "position_on_orbit_deg": {
-  "median": 191.1,
+  "median": 191.0,
   "middle_90_percent": [
-   186.54,
-   198.5
+   185.95,
+   198.375
   ]
  },
  "published_counts": [
@@ -251,8 +254,8 @@
   },
   {
    "mission_year": 2,
-   "burns": 18,
-   "flown_ms": 4.38878
+   "burns": 19,
+   "flown_ms": 4.54859
   },
   {
    "mission_year": 3,

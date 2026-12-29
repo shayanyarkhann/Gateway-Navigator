@@ -1,0 +1,20 @@
+# Makes everything again from the raw record and fails if any published number changes.
+name: rebuild
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['gn/**','data/**','results/**','requirements-lock.txt','.github/workflows/rebuild.yml']
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install -r requirements-lock.txt
+      - run: python -m gn rebuild
+      - run: python -m gn explore
+      - run: git diff --exit-code -- data results

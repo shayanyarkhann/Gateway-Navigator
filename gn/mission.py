@@ -18,7 +18,7 @@ NAMES={'2022-07-07':'TCM-1a','2022-07-09':'TCM-1b','2022-07-12':'TCM-1c','2022-0
 UNCLEAR='Unclear by the frozen rule. The paths miss each other by more than 2 m, so the burn was long or came in parts.'
 ODD="Doesn't fit the steering rule at any look-ahead. Possibly a test."
 NOTES={'TCM-1b':'The name is a guess. The operators list 1a and 1c only.','NIM':'The record seems to hold an early version of this burn. The next file gives 17.85 m/s, but with a blur of 1.6 m/s.',
-    'OMM-45':UNCLEAR,'OMM-56':UNCLEAR+' The operators say it was cut short.','OMM-124':UNCLEAR,'OMM-70':'The next file also holds about 10 cm/s that no event in the record explains.','OMM-81':'The operators say it was cut short too.','OMM-82':'The operators say it was cut short too.',
+    'OMM-45':UNCLEAR,'OMM-56':UNCLEAR+' The operators say it was cut short.','OMM-95':'Not in the record. Found where two navigation files disagree, so its time is only good to about an hour.','OMM-124':UNCLEAR,'OMM-70':'The next file also holds about 10 cm/s that no event in the record explains.','OMM-81':'The operators say it was cut short too.','OMM-82':'The operators say it was cut short too.',
     'OMM-193b':ODD,'OMM-199':ODD,'OMM-199b':ODD,'OMM-203':'Takes the spacecraft out of this orbit, so there is nothing to split.'}
 
 def orbit_number(t): return 5+round((t-FIFTH)/(ORBIT_DAYS*DAY))

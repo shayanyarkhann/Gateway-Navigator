@@ -45,3 +45,20 @@ def test_nothing_is_said_when_another_burn_comes_first():
     assert W.next_start(a,[a,b,j]) is None and W.next_start(b,[a,b,j])[0] is j
 
 def test_which_way_a_push_points_matters(): assert W.turned(np.array([1.0,0,0]),np.array([-2.0,0,0]))==pytest.approx(180)
+
+def test_a_burn_the_record_leaves_out_is_found(world):
+    """The old file knows nothing about an 18 cm/s burn. The new file starts from the path that had it."""
+    t0,y0,sky,push=world
+    t,a=fake.flight(t0,y0,72,E.SUNLIGHT_GUESS,sky,seed=1)
+    _,b=fake.flight(t0,y0,72,E.SUNLIGHT_GUESS,sky,burns=[(t0+20.3*HOUR,push)],seed=2)
+    y=np.vstack([a[:50],b[50:]])
+    events,k=E.find(t,y,sky)
+    C.name_events(events)
+    W.second_look(events)
+    assert [e.kind for e in events]==['join']
+    e,=W.left_out(events,t,y,k,sky)
+    assert abs(e.t-t0-20.3*HOUR)<600 and np.linalg.norm(e.dv-push)*CM_S<0.05 and e.found_by=='between files'
+    calm=np.vstack([a[:50],fake.flight(t0,y0+np.array([0.5,0.3,-0.4,2e-6,-1e-6,1e-6]),72,E.SUNLIGHT_GUESS,sky,seed=3)[1][50:]])
+    events,k=E.find(t,calm,sky)
+    C.name_events(events)
+    assert W.left_out(events,t,calm,k,sky)==[]

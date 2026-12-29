@@ -1,0 +1,18 @@
+# The exact versions behind the published results, with Python 3.13. Use this file to repeat them to the last digit.
+contourpy==1.4.0
+cycler==0.12.1
+de421==2008.1
+fonttools==4.69.1
+iniconfig==2.3.1
+jplephem==2.24
+kiwisolver==1.5.1
+matplotlib==3.11.2
+numpy==2.5.5
+packaging==26.4
+pillow==13.0.0
+pluggy==1.7.0
+Pygments==2.21.1
+pyparsing==3.3.4
+pytest==9.2.0
+python-dateutil==4.0.0
+scipy==1.18.1
