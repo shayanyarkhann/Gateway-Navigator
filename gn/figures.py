@@ -8,6 +8,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from gn import mission as M
 from gn.catalogue import when
+from gn.charts import charts,number
 from gn.clock import START
 from gn.constants import DAY,MOON_RADIUS
 from gn.sky import Sky
@@ -174,6 +175,55 @@ def orbit(t,y,burns):
     ax.set(xlabel='away from the Earth, thousand km',ylabel='north, thousand km')
     keep(f,'orbit')
 
+def operators_marks(burns,h):
+    """Three rows, one column per planned burn: what JPL's record shows, what this list says, and what the operators marked on their own chart."""
+    m=h['marks']
+    theirs={number(n):q['marked']=='executed' for n,q in charts().items() if q['angle_deg'] is not None}
+    ours={number(b['name']):b for b in burns}
+    n=np.array(sorted(theirs))
+    record,flown,done=(np.array(q) for q in([k in ours and ours[k]['in_record']=='yes' for k in n],[k in ours and ours[k]['status']!='never flown' for k in n],[theirs[k] for k in n]))
+    f,ax=frame(f"This list agrees with the operators on all {m['planned_burns_on_the_chart']} planned burns on their chart",
+        f"Each column is one planned burn, from OMM-1 to {m['chart_ends_at']}. We looked at the operators' chart only after the list was public.",(9.6,3.5))
+    for y,has,name in((2,record,"JPL's public record"),(1,flown,'this list'),(0,done,"the operators' chart")):
+        wrong=has!=done
+        ax.vlines(n[has&~wrong],y-0.3,y+0.3,color=HOLD,linewidth=3.4)
+        ax.vlines(n[has&wrong],y-0.3,y+0.3,color=TIMING,linewidth=3.4)
+        ax.scatter(n[~has&~wrong],np.full((~has&~wrong).sum(),y),s=4,color='#c4c4c4',linewidth=0)
+        ax.scatter(n[~has&wrong],np.full((~has&wrong).sum(),y),s=52,facecolor='white',edgecolor=TIMING,linewidth=1.8,zorder=3)
+        ax.text(-3,y,name,ha='right',va='center',fontsize=10)
+    for k in n[record!=done]: ax.text(k+{69:-1.6,70:1.6}.get(int(k),0),2.42,str(k),ha='center',fontsize=8.5,color=QUIET)
+    ax.set(xlim=(-1.5,139),ylim=(-0.55,2.75),yticks=[],xlabel='number of the planned burn')
+    ax.spines['left'].set_visible(False)
+    ax.grid(visible=False)
+    f.subplots_adjust(left=0.195,right=0.985,top=0.71,bottom=0.15)
+    key=[plt.Line2D([],[],color=HOLD,linewidth=3.4,label='burn'),plt.Line2D([],[],color='#c4c4c4',marker='o',markersize=3,linewidth=0,label='no burn'),
+        plt.Line2D([],[],color=TIMING,linewidth=3.4,label='recorded, but never flown'),plt.Line2D([],[],color='white',marker='o',markersize=7,markeredgecolor=TIMING,markeredgewidth=1.8,linewidth=0,label='flown, but not recorded')]
+    ax.legend(handles=key,frameon=False,ncol=4,loc='lower left',bbox_to_anchor=(0,1.0),fontsize=9,borderaxespad=0,handlelength=1.1,columnspacing=1.8)
+    keep(f,'operators_marks')
+
+def operators_sizes(h):
+    """The size in JPL's record and the size in this list, against what the operators worked out from tracking."""
+    z,top=h['sizes'],36
+    f,ax=frame("Corrected sizes land close to the operators' own",
+        f"Zero is the size the operators worked out from tracking, read from their 2025 charts. {z['within_10_percent']} of {z['burns']} sizes in this list are within 10%.",(9.6,4.9))
+    x=np.array([number(b['name']) for b in h['burns']])
+    rec=np.array([100*(b['record_cms']/b['outcome_cms']-1) if b['record_cms'] else np.nan for b in h['burns']])
+    here=np.array([100*b['off'] for b in h['burns']])
+    ax.axhspan(-10,10,color='#f3f3f3',zorder=0)
+    ax.axhline(0,color=INK,linewidth=1)
+    ax.vlines(x,here,np.minimum(rec,top),color='#cfcfcf',linewidth=1.6,zorder=1)
+    ax.scatter(x,rec,s=44,color=TIMING,marker='D',edgecolor='white',linewidth=1.2,zorder=2,label="as JPL's record has it")
+    ax.scatter(x,here,s=52,color=HOLD,edgecolor='white',linewidth=1.2,zorder=3,label='in this list')
+    for k,v in zip(x,rec):
+        if v>top: ax.annotate(f'+{v:.0f}%',(k,top),xytext=(k+(-1.5 if k==81 else 1.5),top-1.2),ha='right' if k==81 else 'left',va='top',fontsize=8.5,color=QUIET)
+    for b,k,v in zip(h['burns'],x,here):
+        if abs(v)>20: ax.annotate(b['name'],(k,v),xytext=(8,0),textcoords='offset points',va='center',fontsize=8.5,color=QUIET)
+    ax.set(ylim=(-top,top),xlim=(0,146),xlabel='number of the planned burn',ylabel="difference from the operators' size, %")
+    ax.grid(axis='x',visible=False)
+    f.subplots_adjust(top=0.79)
+    ax.legend(frameon=False,ncol=2,loc='lower left',bbox_to_anchor=(0,1.0),fontsize=9,borderaxespad=0)
+    keep(f,'operators_sizes')
+
 def draw_all(t,y,rows,events,push):
     s,w=(json.loads((M.RESULTS/f'{n}.json').read_text(encoding='utf-8')) for n in('summary','flight_record'))
     burns=[r for r in rows if r['kind']=='maintenance']
@@ -183,5 +233,10 @@ def draw_all(t,y,rows,events,push):
     counts(burns,w)
     never_flown(burns,w)
     published(s,w)
+    against=M.RESULTS/'operators_charts.json'
+    if against.exists(): # a made-up flight in the tests has nothing to compare with
+        h=json.loads(against.read_text(encoding='utf-8'))
+        operators_marks(burns,h)
+        operators_sizes(h)
     detection(t,y,events,push)
     orbit(t,y,stay)

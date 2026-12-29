@@ -7,7 +7,7 @@ Where every number comes from, what kind of number it is, and what the columns m
 | Source | What it gives | Where it is here |
 | --- | --- | --- |
 | [JPL Horizons](https://ssd.jpl.nasa.gov/horizons/), target −1176 | CAPSTONE's position and velocity, one state per hour | `data/raw/` |
-| Operators' papers and updates | Twelve burn sizes and six running burn counts | `data/published_burns.csv`, `data/published_extra.csv`, `data/published_counts.csv` |
+| Operators' papers and updates | Twelve burn sizes, six running burn counts, and charts of 137 planned burns | `data/published_burns.csv`, `data/published_extra.csv`, `data/published_counts.csv`, `data/published_charts.csv` |
 | JPL's DE421, through the [`de421`](https://pypi.org/project/de421/) package | The Earth, the Sun and the Moon's orientation | Installed with the requirements |
 | GRAIL field GL0660B | The Moon's uneven gravity, degrees 2 to 12 | `gn/data/moon_gravity.csv`, copied from [NASA's JEOD](https://github.com/nasa/jeod) |
 
@@ -49,7 +49,7 @@ So the size in the record can differ from what the engine really delivered. For 
 | OMM-138 | 2025-05-12 01:00 | 2025-05-15 00:00 | 86 km |
 | OMM-156 | 2025-09-06 11:40 | 2025-09-09 09:00 | 38 km |
 
-The same goes for OMM-81 and OMM-82 in May 2024, which were cut short, and for 1 to 5 August 2024, when a real burn, OMM-95, is missing from the record. In July 2022 it happened with a planned correction burn on the way to the Moon.
+The same goes for OMM-81 and OMM-82 in May 2024, which were cut short, and for 1 to 5 August 2024. A real burn, OMM-95, is missing from the record there. The list has it on 1 August at 14:43 UTC, where the two navigation files cross. The operators' chart puts it on 2 August at about 16:10 UTC, and they should know. In July 2022 it happened with a planned correction burn on the way to the Moon.
 
 ## Raw files
 
@@ -91,6 +91,7 @@ One row for each transfer, insertion and maintenance burn, including those that 
 | `miss_with_burn_km`, `miss_without_burn_km` | km | How far the path with and without the burn ends up from the start of that file |
 | `hours_to_perilune` | hours | Until the next closest approach |
 | `true_anomaly_deg` | degrees | Position around the orbit. 0 is closest to the Moon, 180 is farthest |
+| `rotating_anomaly_deg` | degrees | The same just before the burn, seen in the frame that turns with the Earth and Moon. This is the angle the operators use |
 | `side_deg` | degrees | Angle from the orbit's plane of symmetry |
 | `hold_cms`, `timing_cms`, `neither_cms` | cm/s | The split of the recorded burn. They add up to `size_cms` |
 | `timing_alone_cms` | cm/s | What correcting the arrival time alone would have cost |
@@ -128,10 +129,13 @@ One row for each cancelled maintenance burn, next to the burn one orbit later. `
 | `results/exploratory.json` | The protocol's open questions |
 | `results/simulation.json` | The planted-burn check |
 | `results/split_check.json` | The flown check of the split |
+| `results/operators_charts.json` | This list against the operators' charts, burn by burn |
 
 ## Published values used as checks
 
 The `#` lines at the top of each file name the source. `published_extra.csv` holds three sizes that were added after the record was opened. The sizes come from Tables 2 and 5 of the operators' [2024 paper](https://digitalcommons.usu.edu/cgi/viewcontent.cgi?article=5873&context=smallsat). The counts come from company updates and from status reports quoted in Proc. SPIE 13546, [doi:10.1117/12.3060896](https://doi.org/10.1117/12.3060896).
+
+`published_charts.csv` holds what we measured in Figures 9 and 11 to 14 of the operators' [2025 paper](https://digitalcommons.usu.edu/cgi/viewcontent.cgi?article=6190&context=smallsat). [VALIDATION.md](VALIDATION.md#10-the-operators-own-charts) says how, and how accurate that is.
 
 ## Reuse
 

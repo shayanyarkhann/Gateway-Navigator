@@ -23,7 +23,7 @@ This project asks what each job cost.
 
 ## 3. The missing list
 
-JPL publishes where CAPSTONE was at every moment. It doesn't publish when the engine fired. The operators have written papers with averages and a few examples, but no public list of the burns turned up in a search for one.
+JPL publishes where CAPSTONE was at every moment. It doesn't publish when the engine fired. The operators have written papers with averages, a few examples and some charts, but no public list with dates, sizes and directions turned up in a search for one.
 
 The burns are hidden in the path, though. An engine changes a spacecraft's velocity in minutes. Gravity never does that.
 
@@ -79,7 +79,9 @@ The reason is how JPL's record is made. The end of every navigation file is a fo
 
 So there is a test for every burn. Fly to the start of the next file twice, once with the burn and once without. Whichever arrives closer is what happened. For eight burns, the path *without* the burn wins easily. For burn OMM-80, it lands 0.7 km away, while the path with the burn lands 67 km away.
 
-Take those eight out, and five of the operators' six counts match exactly. The same trick works in reverse. On 1 August 2024 two files disagree in exactly the way a burn would explain, although the record shows none.
+Take those eight out, and five of the operators' six counts match exactly. The same trick works in reverse. In early August 2024 two files disagree in exactly the way a burn would explain, although the record shows none.
+
+Then came a stroke of luck. After the list was public, we noticed a chart in one of the operators' papers that marks every planned burn up to number 137 as executed or cancelled. It was like finding the answer key after handing in the exam. The chart has 41 executed burns, and the list has the same 41. The six cancelled burns that it covers are all marked as cancelled, and the missing burn from August 2024 is marked as executed.
 
 The cancelled burns also show how the orbit's instability works in practice. Each time a burn was cancelled, a new one was planned one lap later, and holding the orbit cost about twice as much by then.
 
@@ -96,7 +98,7 @@ They know their own burns, and they wrote the rule. The theory belongs to them a
 No. It is Δv, the change in velocity. Turning that into fuel needs the mass at each burn, the engine's efficiency, and the losses from a thruster valve that got stuck open. Those aren't public burn by burn.
 
 **Are these measurements of what the engine did?**
-Not always. JPL's record is the navigation team's best estimate, and many of its burns are plans. For about three quarters of the flown burns, the next file gives a better value, and the list uses it. For the rest it keeps the recorded size.
+Not always. JPL's record is the navigation team's best estimate, and many of its burns are plans. For 51 of the 71 flown burns, the next file gives a better value, and the list uses it. For 19 it keeps the recorded size, and one burn was found between two files.
 
 **Why trust the gravity model?**
 Because it explains the quiet hours. Outside burns and seams, almost nothing is left over, even at the closest pass, where the Moon's uneven gravity matters most.
@@ -105,7 +107,10 @@ Because it explains the quiet hours. Outside burns and seams, almost nothing is 
 It would be, if those four counted. They don't. The rule was tested on 43 others.
 
 **You chose the test for cancelled burns after seeing the data. Isn't that cheating?**
-It would be, if it were hidden or if nothing else supported it. It is marked as added later, and it agrees with things it wasn't built from: the operators' counts, the two burns they say were cut short, and NASA's note about standing down from a burn in July 2022.
+It would be, if it were hidden or if nothing else supported it. It is marked as added later, and it agrees with things it wasn't built from. The best one is the operators' own chart, which we only looked at after the list was public. There are also their burn counts, the two burns they say were cut short, and NASA's note about standing down from a burn in July 2022.
+
+**So what did the list get wrong?**
+The chart shows that too. The burn missing from the record, OMM-95, happened about a day later than the list says. Of 42 sizes that can be compared, five are more than 10% off. The worst is OMM-81, a burn that was cut short, which is 28% too small in the list. The report has the details.
 
 **Did JPL make a mistake, then?**
 No. Its page says the record contains predictions. It just doesn't say which burns were only predicted.
@@ -117,7 +122,7 @@ Not exactly. The split looks at one burn at a time. Without a schedule, the earl
 The operators don't plan maintenance burns under 5 cm/s. The spacecraft also fires its thrusters briefly to slow down its spinning wheels, and each of those adds about 1 cm/s. The limit keeps the two apart. The smaller events are still listed.
 
 **What would prove this wrong?**
-The operators' own burn list. If it showed one of the eight burns as flown, or a burn the list here doesn't have, the method would need fixing.
+The operators' records after mid-2025, where their chart ends. If they showed OMM-138 or OMM-156 as flown, or a burn that the list here doesn't have, the method would need fixing.
 
 **Who wrote the code?**
 Claude, an AI assistant made by Anthropic, working for Shayan. Shayan started the project and directs it. The question came out of a review of the first version, and he approved it.

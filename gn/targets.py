@@ -106,3 +106,7 @@ def true_anomaly(r,v):
     h=np.cross(r,v)
     e=unit(np.cross(v,h)/GM_MOON-unit(r))
     return float(np.degrees(np.arctan2(unit(h)@np.cross(e,unit(r)),e@unit(r)))%360)
+
+def rotating_anomaly(t,s,sky):
+    """The same angle for someone who turns with the Earth and Moon. It comes out about 4 degrees larger near the far end, and it's the one the operators plot."""
+    return true_anomaly(sky.rotating(t)[0]@s[:3],sky.rotating_velocity(t,s[:3],s[3:]))

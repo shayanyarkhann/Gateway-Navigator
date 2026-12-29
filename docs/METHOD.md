@@ -96,10 +96,12 @@ The last part of every navigation file is a forecast, so a burn in it may be onl
 
 The limits for calling a burn *never flown*, *cut short* or *left out* are in section 11 of the protocol. `examples/did_it_happen.py` repeats the second comparison with nothing but SciPy and point-mass gravity.
 
+The third comparison gives the size of a missing burn well, but not its time. If the older file's forecast is off by a distance $d$, the crossing moves by about $d/\Delta v$. For OMM-95, 15 km and 16 cm/s make 26 hours, about as far as our time is from the operators'.
+
 ## 8. Uncertainty
 
 - **Fit.** Each burn is measured again from states 2, 5 and 9 hours further out. Half the range of the sizes is `size_spread_cms`, and the largest change in direction is `direction_spread_deg`.
-- **Plan or outcome.** This is the larger part. The next file corrects it for about two thirds of the flown burns, with a blur of less than 10% of the burn. For the rest the recorded size is kept, and the operators' own average difference between plan and outcome is 13%.
+- **Plan or outcome.** This is the larger part. The next file corrects it for 51 of the 71 flown burns, with a blur of less than 10% of the burn. One comes from between two files. For the other 19 the recorded size is kept, and the operators' own average difference between plan and outcome is 13%.
 - **The share.** The 95% range comes from drawing the burns again 10,000 times with repeats. It shows how much the answer depends on which burns happened to occur. It doesn't cover a different way of splitting them, which matters more.
 
 ## 9. Numerical accuracy

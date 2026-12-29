@@ -139,3 +139,17 @@ The failed count check had a cause: some burns in the record are plans that were
 
 Other changes that don't affect the frozen results: the fit uncertainty no longer reaches into neighbouring events, a second burn on the same orbit gets a letter, and three more published sizes were added as extra checks.
 
+**A blind test that wasn't planned**
+
+The operators' 2025 paper has charts of every planned burn up to OMM-137 and every executed one up to OMM-141. We had read the text of that paper before writing this protocol, through a tool that doesn't show pictures, and hadn't seen the charts. The list went public on 29 December 2026 at 09:01 UTC, in commit [`1ad0c97`](https://github.com/shayanyarkhann/Gateway-Navigator/commit/1ad0c97). We opened the charts at 09:17 UTC the same day and measured them.
+
+No limit, size, time or verdict was changed because of them. Two things were added: the angle that the operators plot, as a new column, and a note on OMM-95. The comparison is in `results/operators_charts.json`:
+
+| Compared with the charts | Result |
+| --- | --- |
+| Burns executed, up to OMM-137 | 41 there, 41 here, the same 41 |
+| Burns called *never flown* here | The six on the chart are all marked as cancelled |
+| The burn called *left out of the record*, OMM-95 | Marked as executed. The size is 3.5% off, and the time 25 hours |
+| Times of the other 46 burns | Within 3 minutes in the median, 24 at worst |
+| Sizes of 42 burns | 2.3% off in the median, 37 within 10%, 28% off at worst |
+

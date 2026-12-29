@@ -1,0 +1,585 @@
+{
+ "marks": {
+  "chart_ends_at": "OMM-137",
+  "planned_burns_on_the_chart": 135,
+  "executed": 41,
+  "flown_in_this_list": 41,
+  "the_same": 41,
+  "only_on_the_chart": [],
+  "only_in_this_list": [],
+  "never_flown_and_marked_cancelled": [
+   "OMM-19",
+   "OMM-25",
+   "OMM-69",
+   "OMM-70",
+   "OMM-80",
+   "OMM-85"
+  ],
+  "never_flown_and_not_on_the_chart": [
+   "OMM-138",
+   "OMM-156"
+  ]
+ },
+ "place_on_orbit": {
+  "burns": 47,
+  "median_off_deg": 0.02,
+  "worst_but_the_far_ones_deg": 0.19,
+  "far_off": [
+   {
+    "name": "OMM-95",
+    "chart_deg": 195.19,
+    "here_deg": 183.44
+   }
+  ]
+ },
+ "sizes": {
+  "burns": 42,
+  "median_off": 0.0230399,
+  "within_5_percent": 31,
+  "within_10_percent": 37,
+  "worst": {
+   "name": "OMM-81",
+   "off": -0.277118
+  },
+  "total_here_ms": 10.3928,
+  "total_operators_ms": 10.3143,
+  "total_as_recorded_ms": 13.1047,
+  "record_holds": {
+   "the plan": 22,
+   "the outcome": 15,
+   "neither": 4,
+   "nothing": 1
+  },
+  "corrected_burns": 31,
+  "corrected_within_twice_the_blur": 26
+ },
+ "turns": {
+  "burns": 19,
+  "median_apart_deg": 2.2,
+  "more_than_10_deg_apart": [
+   {
+    "name": "OMM-49",
+    "chart_deg": 16.5,
+    "here_deg": 2.5
+   },
+   {
+    "name": "OMM-114",
+    "chart_deg": 13.4,
+    "here_deg": 1.0
+   },
+   {
+    "name": "OMM-130",
+    "chart_deg": 17.5,
+    "here_deg": 3.6
+   }
+  ]
+ },
+ "bill_with_their_sizes": {
+  "burns": 70,
+  "hold_ms": 12.8563,
+  "total_ms": 17.8322,
+  "share": 0.720957
+ },
+ "burns": [
+  {
+   "name": "OMM-5",
+   "planned_cms": 61.89,
+   "outcome_cms": 63.3754,
+   "record_cms": 63.367,
+   "record_holds": "the outcome",
+   "here_cms": 63.429,
+   "here_from": "next file",
+   "off": 0.000846386,
+   "within_twice_the_blur": true
+  },
+  {
+   "name": "OMM-10",
+   "planned_cms": 31.44,
+   "outcome_cms": 32.0374,
+   "record_cms": 31.428,
+   "record_holds": "the plan",
+   "here_cms": 31.955,
+   "here_from": "next file",
+   "off": -0.00257075,
+   "within_twice_the_blur": true
+  },
+  {
+   "name": "OMM-13",
+   "planned_cms": 18.71,
+   "outcome_cms": 18.5229,
+   "record_cms": 18.681,
+   "record_holds": "the plan",
+   "here_cms": 17.7,
+   "here_from": "next file",
+   "off": -0.0444261,
+   "within_twice_the_blur": true
+  },
+  {
+   "name": "OMM-18",
+   "planned_cms": 45.0,
+   "outcome_cms": 42.705,
+   "record_cms": 44.985,
+   "record_holds": "the plan",
+   "here_cms": 42.545,
+   "here_from": "next file",
+   "off": -0.00374663,
+   "within_twice_the_blur": true
+  },
+  {
+   "name": "OMM-20",
+   "planned_cms": 15.54,
+   "outcome_cms": 16.5501,
+   "record_cms": 15.525,
+   "record_holds": "the plan",
+   "here_cms": 15.69,
+   "here_from": "next file",
+   "off": -0.0519695,
+   "within_twice_the_blur": true
+  },
+  {
+   "name": "OMM-22",
+   "planned_cms": 6.35,
+   "outcome_cms": 7.16915,
+   "record_cms": 6.363,
+   "record_holds": "the plan",
+   "here_cms": 6.363,
+   "here_from": "record",
+   "off": -0.112447
+  },
+  {
+   "name": "OMM-26",
+   "planned_cms": 19.69,
+   "outcome_cms": 17.7013,
+   "record_cms": 17.715,
+   "record_holds": "the outcome",
+   "here_cms": 17.313,
+   "here_from": "next file",
+   "off": -0.0219368,
+   "within_twice_the_blur": true
+  },
+  {
+   "name": "OMM-28",
+   "planned_cms": 13.05,
+   "outcome_cms": 14.3159,
+   "record_cms": 13.097,
+   "record_holds": "the plan",
+   "here_cms": 13.097,
+   "here_from": "record",
+   "off": -0.0851399
+  },
+  {
+   "name": "OMM-32",
+   "planned_cms": 13.43,
+   "outcome_cms": 13.5106,
+   "record_cms": 13.415,
+   "record_holds": "the plan",
+   "here_cms": 13.564,
+   "here_from": "next file",
+   "off": 0.00395394,
+   "within_twice_the_blur": true
+  },
+  {
+   "name": "OMM-36",
+   "planned_cms": 13.12,
+   "outcome_cms": 13.4874,
+   "record_cms": 13.538,
+   "record_holds": "the outcome",
+   "here_cms": 13.717,
+   "here_from": "next file",
+   "off": 0.0170263,
+   "within_twice_the_blur": true
+  },
+  {
+   "name": "OMM-39",
+   "planned_cms": 13.12,
+   "outcome_cms": 14.5238,
+   "record_cms": 14.96,
+   "record_holds": "neither",
+   "here_cms": 14.96,
+   "here_from": "record",
+   "off": 0.0300306
+  },
+  {
+   "name": "OMM-43",
+   "planned_cms": 33.99,
+   "outcome_cms": 30.8969,
+   "record_cms": 30.885,
+   "record_holds": "the outcome",
+   "here_cms": 31.393,
+   "here_from": "next file",
+   "off": 0.0160563,
+   "within_twice_the_blur": true
+  },
+  {
+   "name": "OMM-45",
+   "planned_cms": 10.86,
+   "outcome_cms": 13.499,
+   "record_cms": 13.447,
+   "record_holds": "the outcome",
+   "here_cms": 13.447,
+   "here_from": "record",
+   "off": -0.00385066
+  },
+  {
+   "name": "OMM-49",
+   "planned_cms": 46.51,
+   "outcome_cms": 38.4638,
+   "record_cms": 46.552,
+   "record_holds": "the plan",
+   "here_cms": 39.485,
+   "here_from": "next file",
+   "off": 0.0265504,
+   "within_twice_the_blur": true
+  },
+  {
+   "name": "OMM-52",
+   "planned_cms": 78.83,
+   "outcome_cms": 75.6768,
+   "record_cms": 78.836,
+   "record_holds": "the plan",
+   "here_cms": 75.585,
+   "here_from": "next file",
+   "off": -0.00121305,
+   "within_twice_the_blur": true
+  },
+  {
+   "name": "OMM-53",
+   "planned_cms": 6.18,
+   "outcome_cms": 4.944,
+   "record_cms": 6.219,
+   "record_holds": "the plan",
+   "here_cms": 5.213,
+   "here_from": "next file",
+   "off": 0.0544094,
+   "within_twice_the_blur": true
+  },
+  {
+   "name": "OMM-56",
+   "planned_cms": 10.79,
+   "outcome_cms": 4.76918,
+   "record_cms": 4.616,
+   "record_holds": "neither",
+   "here_cms": 4.616,
+   "here_from": "record",
+   "off": -0.0321187
+  },
+  {
+   "name": "OMM-60",
+   "planned_cms": 55.1,
+   "outcome_cms": 49.2043,
+   "record_cms": 49.251,
+   "record_holds": "the outcome",
+   "here_cms": 49.311,
+   "here_from": "next file",
+   "off": 0.00216851,
+   "within_twice_the_blur": true
+  },
+  {
+   "name": "OMM-62",
+   "planned_cms": 28.87,
+   "outcome_cms": 23.327,
+   "record_cms": 28.888,
+   "record_holds": "the plan",
+   "here_cms": 28.888,
+   "here_from": "record",
+   "off": 0.238395
+  },
+  {
+   "name": "OMM-64",
+   "planned_cms": 26.01,
+   "outcome_cms": 23.331,
+   "record_cms": 23.333,
+   "record_holds": "the outcome",
+   "here_cms": 23.333,
+   "here_from": "record",
+   "off": 8.70088e-05
+  },
+  {
+   "name": "OMM-66",
+   "planned_cms": 10.57,
+   "outcome_cms": 8.7731,
+   "record_cms": 10.609,
+   "record_holds": "the plan",
+   "here_cms": 8.287,
+   "here_from": "next file",
+   "off": -0.055408,
+   "within_twice_the_blur": true
+  },
+  {
+   "name": "OMM-71",
+   "planned_cms": 46.88,
+   "outcome_cms": 39.3323,
+   "record_cms": 46.911,
+   "record_holds": "the plan",
+   "here_cms": 39.285,
+   "here_from": "next file",
+   "off": -0.00120308,
+   "within_twice_the_blur": true
+  },
+  {
+   "name": "OMM-72",
+   "planned_cms": 16.52,
+   "outcome_cms": 16.107,
+   "record_cms": 16.516,
+   "record_holds": "the plan",
+   "here_cms": 16.186,
+   "here_from": "next file",
+   "off": 0.0049047,
+   "within_twice_the_blur": true
+  },
+  {
+   "name": "OMM-81",
+   "planned_cms": 74.07,
+   "outcome_cms": 12.666,
+   "record_cms": 74.125,
+   "record_holds": "the plan",
+   "here_cms": 9.156,
+   "here_from": "next file",
+   "off": -0.277118,
+   "within_twice_the_blur": false
+  },
+  {
+   "name": "OMM-82",
+   "planned_cms": 60.97,
+   "outcome_cms": 31.8873,
+   "record_cms": 61.016,
+   "record_holds": "the plan",
+   "here_cms": 35.241,
+   "here_from": "next file",
+   "off": 0.105173,
+   "within_twice_the_blur": false
+  },
+  {
+   "name": "OMM-83",
+   "planned_cms": 54.04,
+   "outcome_cms": 57.5526,
+   "record_cms": 54.078,
+   "record_holds": "the plan",
+   "here_cms": 56.638,
+   "here_from": "next file",
+   "off": -0.0158915,
+   "within_twice_the_blur": false
+  },
+  {
+   "name": "OMM-86",
+   "planned_cms": 33.39,
+   "outcome_cms": 30.4517,
+   "record_cms": 30.527,
+   "record_holds": "the outcome",
+   "here_cms": 30.527,
+   "here_from": "record",
+   "off": 0.00247343
+  },
+  {
+   "name": "OMM-90",
+   "planned_cms": 38.21,
+   "outcome_cms": 36.7962,
+   "record_cms": 36.876,
+   "record_holds": "the outcome",
+   "here_cms": 36.451,
+   "here_from": "next file",
+   "off": -0.00938221,
+   "within_twice_the_blur": true
+  },
+  {
+   "name": "OMM-92",
+   "planned_cms": 25.79,
+   "outcome_cms": 26.4863,
+   "record_cms": 26.704,
+   "record_holds": "the outcome",
+   "here_cms": 25.579,
+   "here_from": "next file",
+   "off": -0.0342565,
+   "within_twice_the_blur": true
+  },
+  {
+   "name": "OMM-95",
+   "planned_cms": 14.26,
+   "outcome_cms": 15.4293,
+   "record_cms": null,
+   "record_holds": "nothing",
+   "here_cms": 15.981,
+   "here_from": "between files",
+   "off": 0.0357553
+  },
+  {
+   "name": "OMM-98",
+   "planned_cms": 12.89,
+   "outcome_cms": 12.9158,
+   "record_cms": 12.946,
+   "record_holds": "the outcome",
+   "here_cms": 13.108,
+   "here_from": "next file",
+   "off": 0.0148826,
+   "within_twice_the_blur": true
+  },
+  {
+   "name": "OMM-102",
+   "planned_cms": 11.47,
+   "outcome_cms": 10.3459,
+   "record_cms": 11.452,
+   "record_holds": "the plan",
+   "here_cms": 11.767,
+   "here_from": "next file",
+   "off": 0.137354,
+   "within_twice_the_blur": true
+  },
+  {
+   "name": "OMM-105",
+   "planned_cms": 11.08,
+   "outcome_cms": 13.1852,
+   "record_cms": 13.246,
+   "record_holds": "the outcome",
+   "here_cms": 13.387,
+   "here_from": "next file",
+   "off": 0.015305,
+   "within_twice_the_blur": true
+  },
+  {
+   "name": "OMM-111",
+   "planned_cms": 11.02,
+   "outcome_cms": 10.5241,
+   "record_cms": 10.553,
+   "record_holds": "the outcome",
+   "here_cms": 10.553,
+   "here_from": "record",
+   "off": 0.00274608
+  },
+  {
+   "name": "OMM-114",
+   "planned_cms": 19.0,
+   "outcome_cms": 19.76,
+   "record_cms": 19.049,
+   "record_holds": "the plan",
+   "here_cms": 19.887,
+   "here_from": "next file",
+   "off": 0.00642713,
+   "within_twice_the_blur": true
+  },
+  {
+   "name": "OMM-119",
+   "planned_cms": 23.75,
+   "outcome_cms": 24.3912,
+   "record_cms": 24.405,
+   "record_holds": "the outcome",
+   "here_cms": 25.548,
+   "here_from": "next file",
+   "off": 0.0474248,
+   "within_twice_the_blur": true
+  },
+  {
+   "name": "OMM-124",
+   "planned_cms": 23.97,
+   "outcome_cms": 24.6412,
+   "record_cms": 26.775,
+   "record_holds": "neither",
+   "here_cms": 26.852,
+   "here_from": "next file",
+   "off": 0.0897214,
+   "within_twice_the_blur": false
+  },
+  {
+   "name": "OMM-126",
+   "planned_cms": 22.16,
+   "outcome_cms": 22.8026,
+   "record_cms": 22.189,
+   "record_holds": "the plan",
+   "here_cms": 23.552,
+   "here_from": "next file",
+   "off": 0.0328629,
+   "within_twice_the_blur": true
+  },
+  {
+   "name": "OMM-130",
+   "planned_cms": 11.47,
+   "outcome_cms": 12.1008,
+   "record_cms": 11.51,
+   "record_holds": "the plan",
+   "here_cms": 12.393,
+   "here_from": "next file",
+   "off": 0.0241429,
+   "within_twice_the_blur": true
+  },
+  {
+   "name": "OMM-135",
+   "planned_cms": 14.55,
+   "outcome_cms": 15.8159,
+   "record_cms": 15.79,
+   "record_holds": "the outcome",
+   "here_cms": 15.79,
+   "here_from": "record",
+   "off": -0.00163444
+  },
+  {
+   "name": "OMM-139",
+   "planned_cms": 55.85,
+   "outcome_cms": 55.6825,
+   "record_cms": 55.835,
+   "record_holds": "the plan",
+   "here_cms": 54.284,
+   "here_from": "next file",
+   "off": -0.0251147,
+   "within_twice_the_blur": true
+  },
+  {
+   "name": "OMM-141",
+   "planned_cms": 14.87,
+   "outcome_cms": 15.7771,
+   "record_cms": 17.499,
+   "record_holds": "neither",
+   "here_cms": 17.225,
+   "here_from": "next file",
+   "off": 0.0917743,
+   "within_twice_the_blur": false
+  }
+ ],
+ "hours_later_on_the_chart": {
+  "OMM-5": 0.0749122,
+  "OMM-10": -0.0339789,
+  "OMM-13": -0.00108057,
+  "OMM-18": 0.0211151,
+  "OMM-19": -0.0553167,
+  "OMM-20": -0.0218934,
+  "OMM-22": -0.0503584,
+  "OMM-25": 0.128309,
+  "OMM-26": 0.0584837,
+  "OMM-28": -0.0416452,
+  "OMM-32": 0.0370047,
+  "OMM-36": -0.0130425,
+  "OMM-39": 0.0170777,
+  "OMM-43": 0.0924393,
+  "OMM-45": 0.04211,
+  "OMM-49": 0.047345,
+  "OMM-52": -0.103472,
+  "OMM-53": 0.0755932,
+  "OMM-56": 0.0344837,
+  "OMM-60": -0.0189032,
+  "OMM-62": 0.0761323,
+  "OMM-64": 0.0879388,
+  "OMM-66": 0.129366,
+  "OMM-69": 0.0771138,
+  "OMM-70": -0.0715174,
+  "OMM-71": -0.0737604,
+  "OMM-72": 0.0199864,
+  "OMM-76": -0.0223534,
+  "OMM-80": 0.0107623,
+  "OMM-81": -0.00284968,
+  "OMM-82": -0.136356,
+  "OMM-83": -0.107053,
+  "OMM-85": -0.127931,
+  "OMM-86": 0.205334,
+  "OMM-90": 0.403589,
+  "OMM-92": 0.0460116,
+  "OMM-95": 25.4536,
+  "OMM-98": 0.0190215,
+  "OMM-102": -0.065391,
+  "OMM-105": 0.0236859,
+  "OMM-111": 0.0327138,
+  "OMM-114": 0.052686,
+  "OMM-119": -0.113736,
+  "OMM-124": 0.0949971,
+  "OMM-126": -0.110777,
+  "OMM-130": 0.0441269,
+  "OMM-135": -0.0882749
+ }
+}

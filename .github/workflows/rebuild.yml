@@ -1,4 +1,4 @@
-# Makes everything again from the raw record and fails if any published number changes.
+# Makes everything again from the raw record and fails if any published number changes by more than rounding.
 name: rebuild
 on:
   workflow_dispatch:
@@ -17,4 +17,9 @@ jobs:
       - run: pip install -r requirements-lock.txt
       - run: python -m gn rebuild
       - run: python -m gn explore
-      - run: git diff --exit-code -- data results
+      - name: Did any published number change?
+        run: |
+          python -m gn compare > compared.txt || code=$?
+          cat compared.txt
+          echo "::notice::$(paste -sd';' compared.txt)"
+          exit ${code:-0}

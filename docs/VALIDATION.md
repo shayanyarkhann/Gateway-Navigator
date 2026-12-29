@@ -109,16 +109,42 @@ This layer was added after the record was opened, so it needs its own checks:
 | --- | --- |
 | Simulated records with a cancelled, a halved and a normal burn | All three told apart |
 | A simulated burn that the record leaves out | Found within 10 minutes and 0.05 cm/s |
-| Two cancelled burns and a flown one, with separate code and simple gravity | Same verdict each time |
+| All 80 burns with a later file, with separate code and simple gravity | 73 clear answers, all the same as in the list, including every cancelled burn. The two burns cut short fit neither answer, and five were too close to call |
 | Burns that the operators call truncated | The same two, OMM-81 and OMM-82, come out as cut short |
 | The operators' six counts | Five match exactly. The sixth is off by two |
 | A transfer burn that NASA's blog says was stood down | Comes out as never flown |
 | 25 maneuvers and "over 98 m/s" by November 2023 | 25 burns and 98.5 m/s |
 
-*Run it:* `pytest tests/test_flown.py tests/test_results.py`
+An answer counts as clear if one landing is more than 10 km closer than the other, and more than twice as close.
+
+*Run it:* `python examples/did_it_happen.py all`, `pytest tests/test_flown.py tests/test_results.py`
 
 One check is weaker than the rest. The operators say that OMM-22 went more than 30° off its planned direction. The next file gives 13°, but with a blur of about 11°, because it starts 16 days later.
 
-## 10. The same answer twice
+## 10. The operators' own charts
 
-`tests/test_results.py` recalculates the published results from the catalogue and compares the numbers quoted in the front page and the report. On GitHub, a separate run rebuilds everything from the raw record and fails if a single published number changes.
+Forsman and others (2025) show each planned burn up to OMM-137 as executed or cancelled (Figure 9), and the planned size, uncertainty, size error and pointing error of the executed ones up to OMM-141 (Figures 11 to 14). We measured these charts after the list was public and changed nothing in it to fit them.
+
+| Compared | Result |
+| --- | --- |
+| Executed burns | The same 41 on both sides, none missing and none extra |
+| Cancelled burns that the record contains | All six that the chart covers are marked as cancelled |
+| Place on the orbit, 46 burns | 0.02° apart in the median and 0.19° at worst, which is 3 and 24 minutes |
+| Place of OMM-95 | 11.7° apart, which is 25 hours. **Our time is wrong** |
+| Sizes, 42 burns | 2.3% apart in the median, 31 within 5%, 37 within 10%. Worst: OMM-81, 28% too small |
+| Sizes corrected from the next file, 31 burns | 26 within twice the stated blur |
+| Total of the 42 burns | 10.39 m/s here, 10.31 m/s there |
+| Angle between plan and outcome, 19 burns | 2.2° apart in the median. OMM-49, OMM-114 and OMM-130 are 12° to 14° apart, unexplained |
+| The bill, with the operators' sizes | 72.1% for the orbit, against 72.4% |
+
+**How the charts were read.** By measuring the centre of each mark in a magnified picture of the PDF, and scaling with the grid lines. In Figure 9 some marks overlap, so a program looked for the set of marks that best redraws the picture. The reading can be tested, because the operators printed four of these burns elsewhere (OMM-5, 10, 13 and 22): the planned sizes come out within 0.03 cm/s and the errors within 0.15 percentage points. The values are in `data/published_charts.csv`. The charts themselves aren't copied here.
+
+**The angle.** The chart's angle only fits when the true anomaly is worked out in the frame that turns with the Earth and Moon. In that frame all 46 burns fall into place at once. In a fixed frame they would be off by a varying 1° to 5°. That's how we know which angle the operators use.
+
+*Run it:* `python -m gn check`, `pytest tests/test_charts.py`
+
+## 11. The same answer twice
+
+`tests/test_results.py` recalculates the published results from the catalogue and compares the numbers quoted in the front page and the report.
+
+A fresh clone on the same machine rebuilt every file in `data` and `results` to the last character. Other processors round differently. With older processor instructions, 8 of 4,539 numbers in the catalogue moved by one step in the last printed digit, and no verdict changed. So `python -m gn compare` accepts steps of up to 0.002 or 0.1%, and a few seconds in the time of a file join, but nothing else. On GitHub, a separate run rebuilds everything from the raw record and makes this comparison.

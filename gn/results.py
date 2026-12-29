@@ -1,5 +1,5 @@
 """The answers. summarise is the frozen protocol, exactly as it was written before the record was opened. flight_record is the picture after taking out burns that never happened."""
-import json
+import json,re
 import numpy as np
 from gn import mission as M,stats as S
 from gn.catalogue import when
@@ -136,3 +136,14 @@ def save(path,data):
     path.parent.mkdir(parents=True,exist_ok=True)
     tidy=lambda q: {k:tidy(v) for k,v in q.items()} if isinstance(q,dict) else [tidy(v) for v in q] if isinstance(q,(list,tuple)) else float(f'{q:.6g}') if isinstance(q,float) else q
     path.write_text(json.dumps(tidy(data),indent=1)+'\n',newline='\n',encoding='utf-8')
+
+NUMBER=re.compile(r'\d{4}-\d\d-\d\dT[\d:]+Z|-?\d+(?:\.\d+)?(?:e[-+]?\d+)?')
+def changes(old,new):
+    """The numbers and times that differ between two versions of a file, or None if anything else does."""
+    if NUMBER.split(old)!=NUMBER.split(new): return None
+    return [(a,b) for a,b in zip(NUMBER.findall(old),NUMBER.findall(new)) if a!=b]
+
+def harmless(a,b):
+    """Processors round differently, and that can move the last printed digit of a number, or the time of a file join by a few seconds."""
+    if 'T' in a+b: return 'T' in a and 'T' in b and abs(when({'time_utc':a})-when({'time_utc':b}))<=5
+    return abs(float(a)-float(b))<=max(0.002,0.001*abs(float(a)))

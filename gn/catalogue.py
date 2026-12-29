@@ -71,7 +71,8 @@ def build(t,y,log=print):
         if id(e) in extra:
             _,s,a=extra[id(e)]
             R=sky.rotating(e.t)[0]
-            row|={'hours_to_perilune':(a.t[0]-e.t)/HOUR if np.isfinite(a.t[0]) else None,'true_anomaly_deg':T.true_anomaly(s[:3],s[3:]),
+            arriving=fly(t[e.before],y[e.before],e.t,k,sky) # just before the engine fires
+            row|={'hours_to_perilune':(a.t[0]-e.t)/HOUR if np.isfinite(a.t[0]) else None,'true_anomaly_deg':T.true_anomaly(s[:3],s[3:]),'rotating_anomaly_deg':T.rotating_anomaly(e.t,arriving,sky),
                 'side_deg':float(np.degrees(np.arcsin(abs(R[1]@T.unit(e.dv)))))}
             # A burn that sends the spacecraft out of this orbit has no later closest approach to aim at, so its split stays blank.
             if a.comes_round(T.PUBLISHED_AIM):
@@ -86,7 +87,7 @@ def build(t,y,log=print):
     events=sorted(events+missing,key=lambda e: e.t)
     return rows,events,push,Detail(aims_by_name,{r['name']:(e.dv,flown[id(e)]) for r,e in zip(rows,big) if r['name']})
 
-DIGITS={'size_spread_cms':4,'direction_spread_deg':4,'paths_miss_m':2,'join_before_h':1,'join_after_h':1,'hours_to_perilune':2,'true_anomaly_deg':1,'arrival_shift_min':1,'speed_change_ms':1,'next_file_turn_deg':1,'next_file_after_h':1}
+DIGITS={'size_spread_cms':4,'direction_spread_deg':4,'paths_miss_m':2,'join_before_h':1,'join_after_h':1,'hours_to_perilune':2,'true_anomaly_deg':1,'rotating_anomaly_deg':2,'arrival_shift_min':1,'speed_change_ms':1,'next_file_turn_deg':1,'next_file_after_h':1}
 
 FIRST=('name','kind','status','in_record','time_utc','size_cms','flown_cms','flown_from','dvx_cms','dvy_cms','dvz_cms','flown_dvx_cms','flown_dvy_cms','flown_dvz_cms') # the columns most people want
 LAST=('found_by','note')

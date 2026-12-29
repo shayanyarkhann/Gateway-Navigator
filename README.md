@@ -4,7 +4,7 @@
 
 [![tests](https://github.com/shayanyarkhann/Gateway-Navigator/actions/workflows/tests.yml/badge.svg)](https://github.com/shayanyarkhann/Gateway-Navigator/actions/workflows/tests.yml)
 
-NASA chose an unusual orbit around the Moon for its Gateway station: a 9:2 near-rectilinear halo orbit, or NRHO. The station was [paused in March 2026](https://www.planetary.org/articles/ignition-new-nasa-initiatives), but one spacecraft, CAPSTONE, has flown its orbit since November 2022. JPL publishes CAPSTONE's path. A search found no public list of its engine burns.
+NASA chose an unusual orbit around the Moon for its Gateway station: a 9:2 near-rectilinear halo orbit, or NRHO. The station was [paused in March 2026](https://www.planetary.org/articles/ignition-new-nasa-initiatives), but one spacecraft, CAPSTONE, has flown its orbit since November 2022. JPL publishes CAPSTONE's path, but not when its engine fired. The operators' papers have charts and averages. A search found no public list with dates, sizes and directions.
 
 This project recovers the burns from the path and asks one question:
 
@@ -16,9 +16,9 @@ This project recovers the burns from the path and asks one question:
 
 ![Every flown burn, split into the cost of holding the orbit and the cost of arriving on time](docs/figures/fuel_split.png)
 
-**Eight burns in the public record never happened.** They are plans that stayed in the file, and they make the public path wrong by 25 to 186 km for days at a time. One real burn, on 1 August 2024, is missing from the record.
+**Eight burns in the public record never happened.** They are plans that stayed in the file, and they make the public path wrong by 25 to 186 km for days at a time. One real burn, in early August 2024, is missing from the record. After this list was public, we checked it against a chart in the operators' own [2025 paper](https://digitalcommons.usu.edu/cgi/viewcontent.cgi?article=6190&context=smallsat). The two agree on all 135 planned burns that the chart shows. Two of the eight came after it ends.
 
-![How far the path with and without each burn ends up from the start of the next navigation file](docs/figures/never_flown.png)
+![One column per planned burn. The public record differs from the operators' chart in seven places, this list in none](docs/figures/operators_marks.png)
 
 **The burns follow the operators' published steering rule to 0.4°.** That is the median for 43 burns the method had never seen. In mid-2025 the target moves from 6.5 orbits ahead to 2.5, and in 2026 it moves back.
 
@@ -38,9 +38,9 @@ for b in burns[-5:]: print(b['name'],b['time_utc'],b['flown_cms'],'cm/s')
 
 - The rules and two predictions were [frozen in public](PROTOCOL.md) before the full record was opened. Both predictions passed.
 - Three of the other checks failed. The [report](docs/REPORT.md#4-what-was-fixed-in-advance-and-how-it-came-out) says why. One of those failures led to the burns that never happened.
-- Eleven of twelve burn sizes published by the operators match to within 1%.
-- Without the cancelled burns, five of six counts published by the operators match exactly.
-- The same test finds a cancelled burn from the trip to the Moon, which NASA's blog confirms, and the two burns that the operators say were cut short.
+- The operators' charts mark 41 burns as executed, and this list has the same 41. The times agree to a few minutes, except for one: OMM-95, the burn missing from the record, is a day too early here.
+- For 42 burns, the sizes differ from the operators' by 2.3% in the median. Five are more than 10% off, and the worst is 28% off.
+- The charts end in mid-2025. After that, the list rests on its own checks.
 
 It can't tell you how much fuel was used, and the operators haven't reviewed it. Corrections are very welcome: [how to send one](CONTRIBUTING.md).
 
@@ -66,7 +66,7 @@ Python 3.11 or newer. No network needed, because the raw record is included.
 git clone https://github.com/shayanyarkhann/Gateway-Navigator
 cd Gateway-Navigator
 pip install -r requirements.txt
-python examples/did_it_happen.py   # one second: did two of the burns happen?
+python examples/did_it_happen.py   # a second or two: did these burns happen? Add "all" to check every one
 python -m gn rebuild               # about eight minutes: everything from the raw record
 python -m pytest                   # about three minutes
 ```

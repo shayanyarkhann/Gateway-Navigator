@@ -18,8 +18,9 @@ def verify(a):
     if changed: raise SystemExit(1)
 
 def rebuild(a):
-    from gn import catalogue as C,flown as W,results as R
+    from gn import catalogue as C,charts as H,flown as W,results as R
     from gn.horizons import Store,missing_hours
+    from gn.sky import Sky
     from gn.clock import tdb
     from gn.figures import draw_all
     start=time.time()
@@ -34,6 +35,9 @@ def rebuild(a):
     R.save(M.RESULTS/'summary.json',R.summarise([r for r in rows if r['found_by']=='rule']))
     R.save(M.RESULTS/'flight_record.json',R.flight_record(rows,C.read(M.DATA/'cancelled_burns.csv')))
     R.save(M.RESULTS/'other_ways.json',R.other_ways(rows,detail))
+    against=H.compare(rows)
+    later=H.hours_later(rows,t,y,Sky(t[0],t[-1]))
+    R.save(M.RESULTS/'operators_charts.json',against|{'hours_later_on_the_chart':later})
     draw_all(t,y,rows,events,push)
     print(f'done in {(time.time()-start)/60:.1f} minutes')
     check(a)
@@ -103,9 +107,25 @@ def alone(a):
     off=[r['hold_cms']/f-1 for r,f in zip(rows,flown)]
     save(M.RESULTS/'split_check.json',{'limit':0.05,'worst':float(max(map(abs,off))),'passed':bool(max(map(abs,off))<=0.05),'burns':[{'name':r['name'],'size_cms':r['size_cms'],'hold_estimated_cms':r['hold_cms'],'hold_flown_cms':float(f)} for r,f in zip(rows,flown)]})
 
+def compare(a):
+    """Compare rebuilt files with the last commit. Another processor can round the last digit differently, so tiny steps are fine. Nothing else is."""
+    import subprocess
+    from gn.results import changes,harmless
+    real=0
+    for p in sorted([*M.DATA.glob('*.csv'),*M.RESULTS.glob('*.json')]):
+        name=p.relative_to(M.ROOT).as_posix()
+        old=subprocess.run(['git','show',f'HEAD:{name}'],capture_output=True,cwd=M.ROOT,encoding='utf-8')
+        if old.returncode: raise SystemExit(f"{name} isn't in the last commit, or this isn't a git clone")
+        found=changes(old.stdout,p.read_text(encoding='utf-8'))
+        big=['the words changed'] if found is None else [f'{a} became {b}' for a,b in found if not harmless(a,b)]
+        real+=len(big)
+        if big or found: print(f"{name}: "+('; '.join(big[:5]) if big else f'rounding only, {len(found)} changed'))
+    print('Everything matches the last commit' if not real else f'Real differences: {real}')
+    if real: raise SystemExit(1)
+
 def check(a):
     import json
-    s,w=(json.loads((M.RESULTS/f'{n}.json').read_text(encoding='utf-8')) for n in('summary','flight_record'))
+    s,w,h=(json.loads((M.RESULTS/f'{n}.json').read_text(encoding='utf-8')) for n in('summary','flight_record','operators_charts'))
     say=lambda ok: 'pass' if ok else 'FAIL'
     print('\nTHE PROTOCOL, AS FROZEN BEFORE THE RECORD WAS OPENED\nSizes against the operators:')
     for q in s['published_sizes']: print(f"  {q['name']:7s} "+(f"{q['size_cms']:9.2f} cm/s, planned {q['planned_cms']:9.2f}, rebuilt {q['rebuilt_cms']:9.2f}, {100*q['off_by']:+.2f}% from {q['closest_to']}" if q['found'] else 'not found')+f"  {say(q['passed'])}")
@@ -124,11 +144,17 @@ def check(a):
     print(f"Bill for {f['burns']} burns: holding the orbit alone {f['hold_ms']:.2f} of {f['total_ms']:.2f} m/s, or {100*f['share']:.0f}% ({100*f['range95'][0]:.0f}% to {100*f['range95'][1]:.0f}%)")
     for q in w['aim_by_period']: print(f"Aim, {q['period']}: best look-ahead {q['best_look_ahead']}, {q['burns']} burns, {len(q['fit_only_3'])} fit only the 3rd, {q['fit_only_7']} only the 7th, {q['fit_both']} both, {len(q['fit_neither'])} neither")
     print(f"After a cancelled burn, holding the orbit cost {g['median_grew']:.2f} times more one lap later. Expected: {g['median_expected']:.2f} ({g['pairs']} cases)")
+    m,o,z,b=h['marks'],h['place_on_orbit'],h['sizes'],h['bill_with_their_sizes']
+    print(f"\nAGAINST THE OPERATORS' OWN CHARTS, WHICH WE LOOKED AT AFTER THE LIST WAS PUBLIC\nUp to {m['chart_ends_at']}, they mark {m['executed']} burns as executed. This list has {m['flown_in_this_list']}, and {m['the_same']} are the same")
+    print(f"Marked cancelled: {', '.join(m['never_flown_and_marked_cancelled'])}. Not on the chart: {', '.join(m['never_flown_and_not_on_the_chart'])}")
+    print(f"Place on the orbit: {o['median_off_deg']:.2f} degrees apart in the median, {o['worst_but_the_far_ones_deg']:.2f} at worst, except "+', '.join(f"{q['name']}, which the chart puts {h['hours_later_on_the_chart'][q['name']]:.0f} hours later" for q in o['far_off']))
+    print(f"Sizes of {z['burns']} burns: {100*z['median_off']:.1f}% apart in the median, {z['within_10_percent']} within 10%. Totals: {z['total_here_ms']:.2f} here, {z['total_operators_ms']:.2f} theirs, {z['total_as_recorded_ms']:.2f} m/s in the raw record")
+    print(f"The bill with their sizes: {100*b['share']:.0f}% for the orbit")
 
 def main():
     p=argparse.ArgumentParser(prog='python -m gn',description=__doc__)
     sub=p.add_subparsers(dest='command',required=True)
-    for f,text in((fetch,'download the raw trajectory from JPL'),(verify,'ask JPL again and check that the stored copy still matches'),(rebuild,'rebuild the catalogue, results and figures from the raw trajectory'),(check,'compare the results with what the operators published'),
+    for f,text in((fetch,'download the raw trajectory from JPL'),(verify,'ask JPL again and check that the stored copy still matches'),(rebuild,'rebuild the catalogue, results and figures from the raw trajectory'),(check,'compare the results with what the operators published'),(compare,'compare rebuilt files with the last commit'),
         (explore,"answer the protocol's open questions"),
         (simulate,'plant burns in made-up flights and count how many are found'),
         (alone,'fly the orbit-only burns properly, as a check on the split (slow)')):
